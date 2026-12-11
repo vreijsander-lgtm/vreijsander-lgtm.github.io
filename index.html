@@ -51,6 +51,22 @@
   .links .gh svg{width:24px;height:24px;display:block}
   .links .gh:hover{background:var(--ink);color:var(--paper)}
   section,header{scroll-margin-top:64px}
+  nav{position:sticky}
+  .links .lang{display:grid;place-items:center;padding:6px;margin-left:6px;border:2px solid transparent;border-radius:var(--sketch);background:none;color:var(--ink);cursor:pointer}
+  .links .lang svg{width:22px;height:22px;display:block}
+  .links .lang:hover,.links .lang[aria-expanded="true"]{border-color:var(--ink);background:var(--hl)}
+  .lang-pop{position:absolute;right:max(16px,calc((100vw - 1120px)/2));top:calc(100% + 8px);background:#fffdf7;padding:14px 16px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 14px 28px -12px rgba(60,40,20,.45);transform:rotate(.6deg);display:none;min-width:230px}
+  .lang-pop.open{display:block;animation:drop .2s ease-out}
+  .lp-t{display:block;font:700 22px var(--hand);margin-bottom:8px}
+  .lp-load{font-size:14px;color:var(--soft)}
+  #langReset{margin-top:10px;font:14px var(--body);background:none;border:0;padding:0;color:var(--soft);text-decoration:underline;cursor:pointer}
+  .goog-te-gadget{font-size:0!important;color:transparent!important}
+  .goog-te-gadget>span,.goog-logo-link{display:none!important}
+  .goog-te-combo{width:100%;margin:0!important;font:15px var(--body)!important;color:var(--ink);padding:7px 8px;border:2px solid var(--ink);border-radius:6px;background:#fff;cursor:pointer}
+  .goog-te-banner-frame,body>.skiptranslate,#goog-gt-tt,.goog-te-balloon-frame,.VIpgJd-ZVi9od-ORHb-OEVmcd,.VIpgJd-ZVi9od-aZ2wEe-wOHMyf{display:none!important}
+  body{top:0!important}
+  @media (max-width:640px){nav .links a{padding:5px 3px;font-size:13px}nav .links .lang,nav .links .gh{margin-left:0;padding:3px}.links .lang svg,.links .gh svg{width:21px;height:21px}}
+  .goog-text-highlight,font{background:none!important;box-shadow:none!important}
   @media (max-width:640px){.brand{display:none}.links{flex:1;justify-content:space-between;gap:0}.links a{padding:5px 5px;font-size:14px}.links .kt{display:none}.links .gh{margin-left:0}}
 
   /* buttons drawn by hand */
@@ -286,7 +302,7 @@
   .bot-head b{font:700 24px var(--hand)}
   .bot-head button{border:0;background:none;font:700 18px var(--body);cursor:pointer;color:var(--soft);padding:2px 6px}
   .bot-log{max-height:min(300px,45vh);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px;font-size:15px;line-height:1.4}
-  .bot-log .m{max-width:88%;padding:7px 10px;border:2px solid var(--ink);border-radius:var(--sketch);background:#fff}
+  .bot-log .m{white-space:pre-line;max-width:88%;padding:7px 10px;border:2px solid var(--ink);border-radius:var(--sketch);background:#fff}
   .bot-log .m.me{align-self:flex-end;background:var(--hl)}
   .bot-log .m a,.bot-log .m button.go{display:inline-block;margin-top:6px;font:700 14px var(--body);color:var(--ink);background:var(--note-y);border:2px solid var(--ink);padding:3px 9px;cursor:pointer;text-decoration:none;border-radius:var(--sketch)}
   .bot-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
@@ -301,15 +317,21 @@
 
 <nav>
   <div class="wrap">
-    <a class="brand" href="#top">sander vreijling</a>
+    <a class="brand" href="#top" translate="no">sander vreijling</a>
     <div class="links">
       <a href="#arcade">arcade</a>
       <a href="#projecten">projecten</a>
       <a href="#cv">cv</a>
       <a href="#punten">punten<span class="kt">kaart</span></a>
       <a href="#contact">contact</a>
+      <button class="lang" id="langBtn" type="button" aria-label="Vertaal de website" aria-expanded="false" title="Vertaal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9s1.3-6.4 3.8-9z"/></svg></button>
       <a class="gh" href="https://github.com/vreijsander-lgtm" target="_blank" rel="noopener" aria-label="Mijn GitHub" title="GitHub"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg></a>
     </div>
+  </div>
+  <div class="lang-pop" id="langPop">
+    <span class="lp-t">vertaal de website</span>
+    <div id="gte"><span class="lp-load">laden...</span></div>
+    <button type="button" id="langReset">terug naar Nederlands</button>
   </div>
 </nav>
 
@@ -647,7 +669,7 @@ showStep(0);
   const go = (id,l) => ({go:id,l});
   const proj = (t,l) => ({proj:pi(t),l:l||"Bekijk project"});
   const A = [
-    [/wie ben jij|wat ben jij|ben je (een )?ai|\bbot\b|hulpje/, () => ["Ik ben een klein hulpje dat alleen weet wat op deze site staat. Ik ben geen echte AI."]],
+    [/wie ben jij|wat ben jij|ben je (een )?ai|\bbot\b|hulpje/, () => ["Ik ben het hulpje van deze site. Ik gebruik een gratis AI en weet wat er op deze site staat."]],
     [/^(hoi|hallo|hey|hi|yo|goede)/, () => ["Hoi! Vraag me iets over Sander, zijn projecten of de arcade."]],
     [/arcade|raspberry|\bpi\b|kast|pygame/, () => ["Sander bouwde een arcadekast op een Raspberry Pi. De games, het menu, de besturing en het netwerk maakte hij zelf, in Python met pygame. Je kunt hem op deze site spelen.", go("arcade","Naar de arcade")]],
     [/godot|top.?down|gdscript/, () => ["Zijn eerste game in Godot, gemaakt voor het gameproject op school. Je kunt hem hier in de browser spelen.", {href:"projecten/godot/",l:"Speel hem"}]],
@@ -667,8 +689,8 @@ showStep(0);
     [/sport|hobby|vrije tijd/, () => ["Vroeger deed hij aan zwemmen, korfbal, tennis en badminton."]],
   ];
   const chips = ["Wie is Sander?","De arcade","Projecten","Puntenkaart","Contact"];
-  function add(parts, me){
-    const m=document.createElement("div"); m.className="m"+(me?" me":"");
+  function add(parts, me, m){
+    if(m) m.textContent=""; else { m=document.createElement("div"); m.className="m"+(me?" me":""); if(me) m.translate=false; }
     for(const p of [].concat(parts)){
       if(typeof p==="string"){ m.append(document.createTextNode(p)); continue; }
       m.append(document.createElement("br"));
@@ -676,13 +698,59 @@ showStep(0);
       else if(p.proj!=null){ const b=document.createElement("button"); b.type="button"; b.className="go"; b.textContent=p.l; b.onclick=()=>openModal(p.proj); m.append(b); }
       else { const a=document.createElement("a"); a.href=p.href; a.textContent=p.l; if(p.ext||p.href.startsWith("projecten")){ a.target="_blank"; a.rel="noopener"; } m.append(a); }
     }
-    log.append(m); log.scrollTop=log.scrollHeight;
+    if(!m.parentNode) log.append(m); log.scrollTop=log.scrollHeight; return m;
   }
-  function answer(q){
+  // Alles wat de AI over Sander weet komt van deze pagina (vastgelegd voordat iemand de pagina vertaalt).
+  const txt = sel => ($(sel)?.innerText||"").replace(/\n{2,}/g,"\n").trim();
+  const FACTS = [
+    "OVER SANDER:\n"+txt("header.hero"),
+    "ARCADE:\n"+txt("#arcade")+"\nHoe de arcade ontstond:\n"+steps.map(s=>`- ${s.h}: ${s.p} (${s.l.join("; ")})`).join("\n"),
+    "PROJECTEN:\n"+projects.map(p=>`- ${p.t} (${p.yr}, ${p.lang}): ${p.s} ${p.d.join(". ")}. Links: ${p.links.map(([l,u])=>l+" "+new URL(u,location.href).href).join(", ")}`).join("\n"),
+    "CV:\n"+txt("#cv"),
+    "CONTACT: e-mail Sandervreij@gmail.com, GitHub https://github.com/vreijsander-lgtm, woont in Koog aan de Zaan.",
+  ].join("\n\n");
+  const system = () => `Je bent het kleine hulpje (een pixelrobotje) op de portfoliowebsite van Sander Vreijling. Bezoekers stellen je vragen.
+Regels:
+- Antwoord in de taal van de vraag van de bezoeker.
+- Kort: hooguit 3 zinnen. Gewone tekst, geen markdown, geen opsommingstekens, geen emoji.
+- Praat over Sander in de derde persoon.
+- Over Sander weet je ALLEEN wat hieronder staat. Staat iets er niet in, zeg dan eerlijk dat je dat niet weet en dat de bezoeker Sander kan mailen. Verzin nooit iets over hem.
+- Algemene vragen (bijvoorbeeld over programmeren) mag je kort beantwoorden.
+- Puntenkaart nu: ${$("#pkTot").textContent} van de ${$("#pkMax").textContent} studiepunten.
+
+${FACTS}`;
+  const chat=[]; let busy=false, waitUntil=0;
+  const clean = t => t.replace(/\*\*|__|`|^#+\s*/gm,"").trim();
+  async function askAI(q){
+    const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({model:"openai",private:true,messages:[{role:"system",content:system()},...chat.slice(-8),{role:"user",content:q}]})});
+    const d=await r.json().catch(()=>({}));
+    const t=d?.choices?.[0]?.message?.content;
+    if(!r.ok||!t){ const sec=+((d?.error?.message||"").match(/after (\d+)s/)||[])[1]; const e=new Error("ai"); e.retry=sec||0; throw e; }
+    chat.push({role:"user",content:q},{role:"assistant",content:t});
+    return clean(t);
+  }
+  async function answer(q){
+    if(busy) return;
     add(q,true);
-    const s=q.toLowerCase();
-    const hit=A.find(([re])=>re.test(s));
-    setTimeout(()=>add(hit?hit[1]():["Dat weet ik niet. Ik weet alleen wat op deze site staat. Vraag bijvoorbeeld naar de arcade, zijn projecten of school."]),250);
+    const s=q.toLowerCase(), hit=A.find(([re])=>re.test(s));
+    const extra=hit?hit[1]().filter(p=>typeof p!=="string"):[];
+    const m=add("...");
+    busy=true; inp.disabled=true;
+    try{
+      for(let tries=0;;tries++){
+        const left=Math.ceil((waitUntil-Date.now())/1000);
+        if(left>0){
+          if(hit){ add(hit[1](),false,m); break; }
+          for(let n=left;n>0;n--){ add(`Even nadenken... (${n})`,false,m); await new Promise(r=>setTimeout(r,1000)); }
+        }
+        try{ add([await askAI(q),...extra],false,m); waitUntil=Date.now()+46000; break; }
+        catch(e){
+          if(e.retry && tries<2){ waitUntil=Date.now()+e.retry*1000+1000; continue; }
+          add(hit?hit[1]():["De AI is nu even niet bereikbaar. Probeer het straks nog eens, of mail Sander: Sandervreij@gmail.com."],false,m); break;
+        }
+      }
+    } finally { busy=false; inp.disabled=false; if(innerWidth>640) inp.focus(); }
   }
   $("#botChips").innerHTML=chips.map(c=>`<button type="button">${c}</button>`).join("");
   $("#botChips").onclick=e=>{ if(e.target.tagName==="BUTTON") answer(e.target.textContent); };
@@ -701,6 +769,28 @@ showStep(0);
     const r=btn.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), d=Math.hypot(dx,dy)||1;
     eyes.setAttribute("transform",`translate(${Math.round(dx/d)},${Math.round(dy/d*0.8)})`);
   },{passive:true});
+})();
+/* ---------- vertalen (Google Translate wordt pas geladen als je erom vraagt) ---------- */
+(() => {
+  const pop=$("#langPop"), btn=$("#langBtn");
+  let loaded=false;
+  function loadGT(){
+    if(loaded) return; loaded=true;
+    window.gtInit=()=>{ new google.translate.TranslateElement({pageLanguage:"nl",autoDisplay:false},"gte"); const l=$("#gte .lp-load"); if(l) l.remove(); };
+    const s=document.createElement("script"); s.src="https://translate.google.com/translate_a/element.js?cb=gtInit"; s.onerror=()=>{ $("#gte").textContent="Vertalen lukt nu niet."; }; document.head.append(s);
+  }
+  if(/googtrans=\/nl\/(?!nl)/.test(document.cookie)) loadGT();
+  const show=o=>{ pop.classList.toggle("open",o); btn.setAttribute("aria-expanded",o); };
+  btn.onclick=e=>{ e.stopPropagation(); loadGT(); show(!pop.classList.contains("open")); };
+  pop.addEventListener("click",e=>e.stopPropagation());
+  addEventListener("click",()=>show(false));
+  addEventListener("keydown",e=>{ if(e.key==="Escape") show(false); });
+  pop.addEventListener("change",e=>{ if(e.target.classList.contains("goog-te-combo")) setTimeout(()=>show(false),300); });
+  $("#langReset").onclick=()=>{
+    const h=location.hostname, x="googtrans=;expires=Thu, 01 Jan 1970 00:00:00 GMT;path=/";
+    document.cookie=x; document.cookie=x+";domain="+h; document.cookie=x+";domain=."+h;
+    location.reload();
+  };
 })();
 </script>
 </body>
