@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" data-stijl="zine">
+<html lang="nl" data-stijl="strak">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +10,7 @@
   if (location.hostname === "localhost") location.replace(location.href.replace("//localhost", "//127.0.0.1"));
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700;800&family=Geist+Mono:wght@400;500&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <script>(function(){var m=location.search.match(/[?&]stijl=(\w+)/);if(m)document.documentElement.setAttribute("data-stijl",m[1]);})();</script>
 <style>
   :root{
@@ -534,6 +534,116 @@
     html[data-stijl=zine] :is(.card,.pk-card){box-shadow:5px 5px 0 var(--pink)}
     html[data-stijl=zine] .contact-box .mail{font-size:clamp(17px,5.6vw,24px);font-stretch:80%;letter-spacing:-.02em}
     html[data-stijl=zine] .ticker{margin-inline:0}
+  }
+  /* =====================================================================
+     STRAK: rustig en echt. Geen plakband, geen scheve dingen, geen krabbels.
+     Een letter (Geist), zwart op gebroken wit, met een oranje accent.
+     ===================================================================== */
+  html[data-stijl=strak]{--paper:#f7f7f4;--paper2:#ecebe6;--ink:#121212;--soft:#6a6a66;--line:#e2e1db;--pink:#ff4f1f;--hl:#ff4f1f;--accent:#ff4f1f;
+    --note-y:#fff;--note-p:#fff;--note-b:#fff;--note-g:#fff;
+    --night:#111111;--night2:#1b1b1b;--night-line:#2c2c2c;--night-text:#f2f2ee;--night-soft:#9a9a94;--gold:#ff4f1f;
+    --head:"Geist",system-ui,sans-serif;--body:"Geist",system-ui,sans-serif;--type:"Geist Mono",ui-monospace,monospace;--hand:"Geist",system-ui,sans-serif;--sketch:8px}
+  html[data-stijl=strak] body{background:var(--paper);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
+  html[data-stijl=strak] ::selection{background:var(--ink);color:#fff}
+  /* alle knutselwerk uit */
+  html[data-stijl=strak] :is(.tape,.scribble,.doodle,.hand-note,.ticker,h2 .scrib,.glare,.reg,.meetlint,.bp-light,.bp-xy,.titleblock){display:none!important}
+  html[data-stijl=strak] :is(.card,.pk-card,.photo,.sticky,.facts,.step-detail,.modal,.me-note,.contact-box,.quote,.title .aside,.hero .hi,.cab-msg){transform:none}
+  html[data-stijl=strak] .tilt{transform:none!important}
+  html[data-stijl=strak] .toast{transform:translateX(-50%) translateY(120px)} html[data-stijl=strak] .toast.show{transform:translateX(-50%) translateY(0)}
+  /* typografie */
+  html[data-stijl=strak] :is(h1,h2,h3){font-family:var(--head);color:var(--ink);text-shadow:none;font-stretch:normal}
+  html[data-stijl=strak] .hero h1{font-weight:700;font-size:clamp(40px,6vw,76px);letter-spacing:-.045em;line-height:1.02}
+  html[data-stijl=strak] h2{font-weight:700;font-size:clamp(30px,4vw,48px);letter-spacing:-.035em}
+  html[data-stijl=strak] h3{font-weight:600;letter-spacing:-.015em}
+  html[data-stijl=strak] .hl{background:none;color:var(--accent);padding:0;box-shadow:none}
+  html[data-stijl=strak] .hero .hi{font:500 15px var(--type);color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+  html[data-stijl=strak] .hero p{color:#3a3a37}
+  html[data-stijl=strak] .title p{color:var(--soft)}
+  html[data-stijl=strak] .title .aside{font:500 13px var(--type);color:var(--soft);text-transform:uppercase;letter-spacing:.08em}
+  html[data-stijl=strak] .sec-no{display:flex;align-items:center;gap:10px;font:500 13px var(--type);color:var(--soft);text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px}
+  html[data-stijl=strak] .sec-no b{font-weight:500;color:var(--accent)}
+  html[data-stijl=strak] .sec-no::after{content:"";flex:0 0 40px;height:1px;background:currentColor;opacity:.5}
+  html[data-stijl=strak] #arcade .sec-no{color:var(--night-soft)}
+  /* nav */
+  html[data-stijl=strak] nav{background:rgba(247,247,244,.85);border-bottom:1px solid var(--line);backdrop-filter:saturate(1.4) blur(10px)}
+  html[data-stijl=strak] .brand{font:700 18px var(--head);letter-spacing:-.02em;color:var(--ink)}
+  html[data-stijl=strak] .links a{font:500 15px var(--body);color:var(--soft);border:0;border-radius:6px;padding:6px 10px}
+  html[data-stijl=strak] .links a:hover{color:var(--ink);background:var(--paper2)}
+  html[data-stijl=strak] .links a.on{color:var(--ink);background:none;box-shadow:inset 0 -2px 0 var(--accent);border-radius:0}
+  html[data-stijl=strak] .links .lang,html[data-stijl=strak] .links .gh{border:0;border-radius:6px}
+  html[data-stijl=strak] .links .lang:hover,html[data-stijl=strak] .links .lang[aria-expanded="true"]{background:var(--paper2)}
+  /* knoppen */
+  html[data-stijl=strak] .btn{font:500 15px var(--body);text-transform:none;letter-spacing:0;padding:11px 20px;border:1px solid var(--ink);border-radius:999px;background:transparent;color:var(--ink);box-shadow:none;transition:background .15s,color .15s,border-color .15s}
+  html[data-stijl=strak] .btn:hover{background:var(--ink);color:#fff;box-shadow:none;transform:none}
+  html[data-stijl=strak] .btn:active{transform:translateY(1px);box-shadow:none}
+  html[data-stijl=strak] .btn.ink{background:var(--ink);color:#fff;box-shadow:none}
+  html[data-stijl=strak] .btn.ink:hover{background:var(--accent);border-color:var(--accent);box-shadow:none}
+  html[data-stijl=strak] .game-info .btn{color:#fff;border-color:#555;background:transparent;box-shadow:none}
+  html[data-stijl=strak] .game-info .btn:hover{border-color:#fff;background:#fff;color:var(--ink)}
+  html[data-stijl=strak] .game-info .btn.ink{background:var(--accent);border-color:var(--accent);color:#fff}
+  html[data-stijl=strak] .game-info .btn.ink:hover{background:#fff;color:var(--ink);border-color:#fff}
+  /* vlakken: wit, dunne rand, ronde hoeken, geen schaduw */
+  html[data-stijl=strak] :is(.card,.pk-card,.contact-box,.modal,.sticky,.facts,.me-note,.bot-panel,.lang-pop){background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:none}
+  html[data-stijl=strak] .card{padding:24px;transition:border-color .2s,transform .2s}
+  html[data-stijl=strak] .card:hover{border-color:var(--ink);transform:translateY(-3px)!important}
+  html[data-stijl=strak] .card .yr,html[data-stijl=strak] .card .lang,html[data-stijl=strak] .modal .yr,html[data-stijl=strak] .modal .lang{font:400 13px var(--type);color:var(--soft)}
+  html[data-stijl=strak] .card .more{color:var(--accent);font-family:var(--body)}
+  html[data-stijl=strak] .modal{box-shadow:0 30px 80px -30px rgba(0,0,0,.35)}
+  html[data-stijl=strak] .modal-bg{background:rgba(10,10,10,.45);backdrop-filter:blur(3px)}
+  html[data-stijl=strak] .bot-panel{box-shadow:0 20px 50px -20px rgba(0,0,0,.3)}
+  html[data-stijl=strak] .bot-log .m{border:1px solid var(--line);border-radius:12px}
+  html[data-stijl=strak] .bot-log .m a,html[data-stijl=strak] .bot-log .m button.go{background:var(--paper2);border:1px solid var(--line);border-radius:999px}
+  html[data-stijl=strak] .bot-chips button{border:1px solid var(--line);border-radius:999px}
+  html[data-stijl=strak] .bot-form input{border:1px solid var(--line);border-radius:10px}
+  html[data-stijl=strak] .bot-form button{background:var(--ink);border:0;border-radius:10px}
+  html[data-stijl=strak] .lang-pop{box-shadow:0 20px 40px -20px rgba(0,0,0,.25)}
+  html[data-stijl=strak] .me-note{font:400 17px/1.6 var(--body);border-left:3px solid var(--accent);border-radius:4px 14px 14px 4px}
+  html[data-stijl=strak] .sticky{font-family:var(--body)}
+  html[data-stijl=strak] .facts{font-family:var(--body)}
+  /* foto: gewoon een foto */
+  html[data-stijl=strak] .photo{background:none;padding:0;box-shadow:none;border-radius:16px}
+  html[data-stijl=strak] .photo img,html[data-stijl=strak] .photo .ph{border-radius:16px;background:var(--paper2)}
+  html[data-stijl=strak] .photo figcaption{position:static;margin-top:12px;font:400 13px var(--type);color:var(--soft);text-align:left}
+  /* projecten */
+  html[data-stijl=strak] .filter{font:500 15px var(--body);color:var(--soft);padding:6px 14px;border:1px solid var(--line);border-radius:999px;background:#fff}
+  html[data-stijl=strak] .filter:hover{color:var(--ink);border-color:var(--ink)}
+  html[data-stijl=strak] .filter.on{background:var(--ink);color:#fff;border-color:var(--ink);font-weight:500;box-shadow:none}
+  /* cv */
+  html[data-stijl=strak] .cv-row{border-bottom:1px solid var(--line)}
+  html[data-stijl=strak] .cv-row .yr{font:400 13px var(--type)}
+  html[data-stijl=strak] .skills dt{font-weight:600}
+  /* puntenkaart */
+  html[data-stijl=strak] .pk-num{letter-spacing:-.04em}
+  html[data-stijl=strak] .pk-bar{height:10px;border:0;border-radius:999px;background:var(--paper2);box-shadow:none}
+  html[data-stijl=strak] .pk-bar i{background:var(--accent);border:0;border-radius:999px}
+  html[data-stijl=strak] .pk-mini{height:4px;border:0;border-radius:999px;background:var(--paper2)}
+  html[data-stijl=strak] .pk-mini i{background:var(--accent)}
+  html[data-stijl=strak] .pk-card h3 span,html[data-stijl=strak] .pk-date{font:400 13px var(--type)}
+  html[data-stijl=strak] .pk-list .box{border-radius:5px;border-width:1.5px}
+  html[data-stijl=strak] .pk-list li.ok .box{background:var(--ink);border-color:var(--ink)}
+  html[data-stijl=strak] .pk-list li.ok .box::after{border-color:#fff}
+  /* contact */
+  html[data-stijl=strak] .contact-box{padding:48px 44px}
+  html[data-stijl=strak] .mail{font-weight:700;letter-spacing:-.035em;background:none;color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-decoration-thickness:3px;text-underline-offset:8px}
+  html[data-stijl=strak] .mail:hover{color:var(--accent)}
+  html[data-stijl=strak] .msg-form{border-top:1px solid var(--line)}
+  html[data-stijl=strak] .msg-form input,html[data-stijl=strak] .msg-form textarea{border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+  html[data-stijl=strak] .msg-form input:focus,html[data-stijl=strak] .msg-form textarea:focus{border-color:var(--ink);box-shadow:0 0 0 3px rgba(255,79,31,.18);background:#fff}
+  /* arcade: donker vlak, geen gescheurde randen */
+  html[data-stijl=strak] #arcade{background:var(--night)}
+  html[data-stijl=strak] #arcade::before,html[data-stijl=strak] #arcade::after,html[data-stijl=strak] .step-detail::before{display:none}
+  html[data-stijl=strak] #arcade h2{color:#fff}
+  html[data-stijl=strak] #arcade h2 .gold,html[data-stijl=strak] .gold{color:var(--accent)}
+  html[data-stijl=strak] .step-detail{background:#1b1b1b;color:var(--night-text);border:1px solid var(--night-line);border-radius:14px;box-shadow:none}
+  html[data-stijl=strak] .step-detail :is(h3,p,li,b){color:inherit}
+  html[data-stijl=strak] .step-nav button{color:var(--night-text)}
+  html[data-stijl=strak] .quote{font:500 22px/1.35 var(--body);color:#fff;border-left:3px solid var(--accent);padding-left:16px}
+  html[data-stijl=strak] .cab-msg{background:#fff;border-radius:10px}
+  html[data-stijl=strak] footer{border-top:1px solid var(--line);font-size:14px}
+  @media (max-width:640px){
+    html[data-stijl=strak] .links a{font-size:13px;padding:5px 4px}
+    html[data-stijl=strak] .contact-box{padding:32px 22px}
+    html[data-stijl=strak] .contact-box .mail{font-size:clamp(18px,6vw,26px)}
   }
 </style>
 </head>
