@@ -271,6 +271,30 @@
   .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(120px) rotate(-1deg);background:var(--note-y);color:var(--ink);padding:12px 18px;font:700 22px var(--hand);box-shadow:0 10px 20px -8px rgba(0,0,0,.35);transition:transform .3s;z-index:200}
   .toast.show{transform:translateX(-50%) translateY(0) rotate(-1deg)}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* ---------- hulpje linksonder ---------- */
+  .bot{position:fixed;left:18px;bottom:18px;z-index:90;display:flex;align-items:flex-end;gap:10px;pointer-events:none}
+  .bot-btn{pointer-events:auto;width:64px;height:64px;padding:0;border:0;background:none;cursor:pointer;animation:bob 2.4s ease-in-out infinite;filter:drop-shadow(2px 0 0 #f2ecdf) drop-shadow(-2px 0 0 #f2ecdf) drop-shadow(0 2px 0 #f2ecdf) drop-shadow(0 -2px 0 #f2ecdf) drop-shadow(2px 3px 0 rgba(29,27,32,.35))}
+  .bot-btn svg{display:block;width:100%;height:100%;image-rendering:pixelated}
+  .bot-btn:focus-visible{outline:3px dashed var(--ink);outline-offset:4px}
+  @keyframes bob{50%{transform:translateY(-5px)}}
+  .bot.open .bot-btn{animation:none}
+  .bot-panel{pointer-events:auto;position:absolute;left:0;bottom:78px;width:min(340px,calc(100vw - 36px));background:#fffdf7;color:var(--ink);padding:18px 16px 14px;transform:rotate(-.6deg);box-shadow:0 1px 2px rgba(0,0,0,.08),0 18px 34px -14px rgba(60,40,20,.45);display:none;
+    background-image:repeating-linear-gradient(transparent 0 25px,rgba(80,120,200,.12) 25px 26px);background-position:0 46px}
+  .bot.open .bot-panel{display:block;animation:drop .2s ease-out}
+  .bot-panel .tape{top:-12px;left:50%;margin-left:-45px;transform:rotate(-3deg)}
+  .bot-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+  .bot-head b{font:700 24px var(--hand)}
+  .bot-head button{border:0;background:none;font:700 18px var(--body);cursor:pointer;color:var(--soft);padding:2px 6px}
+  .bot-log{max-height:min(300px,45vh);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:2px 2px 6px;font-size:15px;line-height:1.4}
+  .bot-log .m{max-width:88%;padding:7px 10px;border:2px solid var(--ink);border-radius:var(--sketch);background:#fff}
+  .bot-log .m.me{align-self:flex-end;background:var(--hl)}
+  .bot-log .m a,.bot-log .m button.go{display:inline-block;margin-top:6px;font:700 14px var(--body);color:var(--ink);background:var(--note-y);border:2px solid var(--ink);padding:3px 9px;cursor:pointer;text-decoration:none;border-radius:var(--sketch)}
+  .bot-chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+  .bot-chips button{font:14px var(--body);border:1.5px solid var(--ink);background:#fff;padding:3px 9px;border-radius:20px;cursor:pointer}
+  .bot-chips button:hover{background:var(--hl)}
+  .bot-form{display:flex;gap:6px}
+  .bot-form input{flex:1;min-width:0;font:15px var(--body);padding:7px 9px;border:2px solid var(--ink);background:#fff;border-radius:6px}
+  .bot-form button{font:700 15px var(--body);padding:0 12px;border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -434,6 +458,27 @@
 
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
+<div class="bot" id="bot">
+  <div class="bot-panel" id="botPanel" role="dialog" aria-label="Vraag het mij">
+    <span class="tape"></span>
+    <div class="bot-head"><b>vraag het mij</b><button type="button" id="botClose" aria-label="Sluiten">x</button></div>
+    <div class="bot-log" id="botLog" aria-live="polite"></div>
+    <div class="bot-chips" id="botChips"></div>
+    <form class="bot-form" id="botForm"><input id="botIn" placeholder="Typ een vraag..." autocomplete="off" aria-label="Je vraag"><button type="submit">stuur</button></form>
+  </div>
+  <button class="bot-btn" id="botBtn" type="button" aria-label="Open het hulpje" aria-expanded="false">
+    <svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true">
+      <rect x="7" y="0" width="2" height="2" fill="#1d1b20"/><rect x="7" y="0" width="2" height="1" fill="#e0407a"/>
+      <rect x="2" y="2" width="12" height="9" fill="#1d1b20"/><rect x="3" y="3" width="10" height="7" fill="#f2ecdf"/>
+      <rect x="4" y="4" width="8" height="4" fill="#1d1b20"/>
+      <g id="botEyes"><rect x="5" y="5" width="2" height="2" fill="#ffcf5a"/><rect x="9" y="5" width="2" height="2" fill="#ffcf5a"/></g>
+      <rect x="6" y="9" width="4" height="1" fill="#1d1b20"/>
+      <rect x="0" y="5" width="2" height="4" fill="#1d1b20"/><rect x="14" y="5" width="2" height="4" fill="#1d1b20"/>
+      <rect x="4" y="11" width="8" height="4" fill="#1d1b20"/><rect x="5" y="12" width="6" height="2" fill="#ffe46b"/>
+      <rect x="4" y="15" width="3" height="1" fill="#1d1b20"/><rect x="9" y="15" width="3" height="1" fill="#1d1b20"/>
+    </svg>
+  </button>
+</div>
 
 <script>
 const $ = s => document.querySelector(s);
@@ -595,6 +640,68 @@ $("#stepDetail").onclick=e=>{ const g=e.target.dataset.go; if(g) showStep(si+ +g
 showStep(0);
 
 /* ---------- arcade: tests ---------- */
+/* ---------- hulpje linksonder: antwoorden komen alleen uit wat op deze site staat ---------- */
+(() => {
+  const bot=$("#bot"), log=$("#botLog"), inp=$("#botIn");
+  const pi = t => projects.findIndex(p=>p.t.includes(t));
+  const go = (id,l) => ({go:id,l});
+  const proj = (t,l) => ({proj:pi(t),l:l||"Bekijk project"});
+  const A = [
+    [/wie ben jij|wat ben jij|ben je (een )?ai|\bbot\b|hulpje/, () => ["Ik ben een klein hulpje dat alleen weet wat op deze site staat. Ik ben geen echte AI."]],
+    [/^(hoi|hallo|hey|hi|yo|goede)/, () => ["Hoi! Vraag me iets over Sander, zijn projecten of de arcade."]],
+    [/arcade|raspberry|\bpi\b|kast|pygame/, () => ["Sander bouwde een arcadekast op een Raspberry Pi. De games, het menu, de besturing en het netwerk maakte hij zelf, in Python met pygame. Je kunt hem op deze site spelen.", go("arcade","Naar de arcade")]],
+    [/godot|top.?down|gdscript/, () => ["Zijn eerste game in Godot, gemaakt voor het gameproject op school. Je kunt hem hier in de browser spelen.", {href:"projecten/godot/",l:"Speel hem"}]],
+    [/isaac|binding|lua|mod|steam/, () => ["The Binding of Sander is een mod voor The Binding of Isaac, geschreven in Lua. Hij staat op de Steam Workshop.", proj("Binding")]],
+    [/zelda|app|android|java\b|mobiel/, () => ["De Zelda Compendium-app was zijn eerste mobiele app, in Java. Er is een webversie die je hier kunt openen.", {href:"projecten/zelda/",l:"Open de app"}]],
+    [/framework|django|pokedex|pok[eé]mon/, () => ["Voor het vak Frameworks maakte hij een Pokédex in Django. De webversie staat op deze site.", {href:"projecten/frameworks/",l:"Open de website"}]],
+    [/oop|klasse|overerving|staem|c#|csharp/, () => ["Voor OOP maakte hij Staem, een consoleprogramma in C# met klassen en overerving. Je kunt het hier starten.", {href:"projecten/oop/",l:"Start het programma"}]],
+    [/project|gemaakt|game|spel/, () => ["Behalve de arcade: een game in Godot, een Isaac-mod, een Zelda-app, een Django-site en een C#-programma.", go("projecten","Naar projecten")]],
+    [/punt|studiepunt|voortgang|afgetekend/, () => [`Op zijn puntenkaart staat nu ${$("#pkTot").textContent} van de ${$("#pkMax").textContent} punten.`, go("punten","Naar de puntenkaart")]],
+    [/school|opleiding|nova|mbo|studie|jaar|klas/, () => ["Hij zit in zijn tweede jaar MBO 4 Software Developer op het Nova College in Beverwijk. Daarvoor zat hij op Compaen in Zaandam.", go("cv","Naar het CV")]],
+    [/werk|baan|albert|ah\b|bijbaan/, () => ["Sinds 2023 werkt hij bij Albert Heijn: vakkenvullen, schoonmaken en achter de kassa.", go("cv","Naar het CV")]],
+    [/taal|talen|python|javascript|php|html|css|sql|kan hij|skills|programmeer/, () => ["Hij programmeert in Python, C#, JavaScript, PHP, HTML en CSS, Lua en MySQL. Hij werkte ook met pygame, Unity, Godot, Git en Raspberry Pi.", go("cv","Naar het CV")]],
+    [/\bai\b|claude|chatgpt/, () => ["Voor de arcade gebruikte hij Claude Code bij het programmeren. Het idee, de kast bouwen en het testen deed hij zelf.", go("arcade","Lees meer")]],
+    [/contact|mail|bereik|vraag stellen|bericht/, () => ["Je kunt hem mailen op Sandervreij@gmail.com.", {href:"mailto:Sandervreij@gmail.com",l:"Stuur een mail"}]],
+    [/github|code|repo/, () => ["Al zijn code staat op GitHub.", {href:"https://github.com/vreijsander-lgtm",l:"Naar GitHub",ext:1}]],
+    [/wie|sander|oud|leeftijd|woon|over hem/, () => ["Sander is 17 en woont in Koog aan de Zaan. Hij zit in zijn tweede jaar Software Development en is meestal bezig met games.", go("top","Naar boven")]],
+    [/sport|hobby|vrije tijd/, () => ["Vroeger deed hij aan zwemmen, korfbal, tennis en badminton."]],
+  ];
+  const chips = ["Wie is Sander?","De arcade","Projecten","Puntenkaart","Contact"];
+  function add(parts, me){
+    const m=document.createElement("div"); m.className="m"+(me?" me":"");
+    for(const p of [].concat(parts)){
+      if(typeof p==="string"){ m.append(document.createTextNode(p)); continue; }
+      m.append(document.createElement("br"));
+      if(p.go!=null){ const b=document.createElement("button"); b.type="button"; b.className="go"; b.textContent=p.l; b.onclick=()=>{ document.getElementById(p.go).scrollIntoView({behavior:"smooth"}); if(innerWidth<640) toggle(false); }; m.append(b); }
+      else if(p.proj!=null){ const b=document.createElement("button"); b.type="button"; b.className="go"; b.textContent=p.l; b.onclick=()=>openModal(p.proj); m.append(b); }
+      else { const a=document.createElement("a"); a.href=p.href; a.textContent=p.l; if(p.ext||p.href.startsWith("projecten")){ a.target="_blank"; a.rel="noopener"; } m.append(a); }
+    }
+    log.append(m); log.scrollTop=log.scrollHeight;
+  }
+  function answer(q){
+    add(q,true);
+    const s=q.toLowerCase();
+    const hit=A.find(([re])=>re.test(s));
+    setTimeout(()=>add(hit?hit[1]():["Dat weet ik niet. Ik weet alleen wat op deze site staat. Vraag bijvoorbeeld naar de arcade, zijn projecten of school."]),250);
+  }
+  $("#botChips").innerHTML=chips.map(c=>`<button type="button">${c}</button>`).join("");
+  $("#botChips").onclick=e=>{ if(e.target.tagName==="BUTTON") answer(e.target.textContent); };
+  $("#botForm").onsubmit=e=>{ e.preventDefault(); const q=inp.value.trim(); if(q){ inp.value=""; answer(q); } };
+  let greeted=false;
+  function toggle(open){
+    bot.classList.toggle("open",open); $("#botBtn").setAttribute("aria-expanded",open);
+    if(open){ if(!greeted){ greeted=true; add("Hoi! Waar wil je meer over weten?"); } if(innerWidth>640) inp.focus(); }
+  }
+  $("#botBtn").onclick=()=>toggle(!bot.classList.contains("open"));
+  $("#botClose").onclick=()=>toggle(false);
+  addEventListener("keydown",e=>{ if(e.key==="Escape" && bot.classList.contains("open") && !$("#modalBg").classList.contains("open")) toggle(false); });
+  // ogen kijken naar je muis
+  const eyes=$("#botEyes"), btn=$("#botBtn");
+  addEventListener("pointermove",e=>{
+    const r=btn.getBoundingClientRect(), dx=e.clientX-(r.left+r.width/2), dy=e.clientY-(r.top+r.height/2), d=Math.hypot(dx,dy)||1;
+    eyes.setAttribute("transform",`translate(${Math.round(dx/d)},${Math.round(dy/d*0.8)})`);
+  },{passive:true});
+})();
 </script>
 </body>
 </html>
