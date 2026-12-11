@@ -213,7 +213,7 @@ const INFO={
     ["Besturing",`<dl><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>trappen en remmen (of pijltjes)</dd><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>sturen</dd><dt><kbd>Spatie</kbd></dt><dd>springen</dd><dt><kbd>E</kbd></dt><dd>menu openen bij een vlag</dd><dt><kbd>T</kbd></dt><dd>praat met Bob (het robotje linksonder). Hij kan je ook teleporteren.</dd><dt>Rechtermuisknop</dt><dd>ingedrukt houden en bewegen om rond te kijken (telefoon: veeg over het scherm)</dd><dt>Scrollwiel</dt><dd>in- en uitzoomen, <kbd>C</kbd> zet de camera terug</dd><dt><kbd>R</kbd></dt><dd>terug naar de laatste plek waar je stond</dd><dt><kbd>Esc</kbd></dt><dd>menu sluiten</dd></dl>
       <p>Op je telefoon gebruik je de knoppen onderin.</p>`],
     ["Wat is dit?",`<p>Dit is mijn portfolio, maar dan als een wereld van zwevende eilanden. Op elk eiland staat een vlag. Fiets erheen, ga op de witte ring staan en druk op <kbd>E</kbd>: dan krijg je een klein menu met alles over dat onderwerp.</p>
-      <ul><li><b>West:</b> over mij, en verderop mijn CV</li><li><b>Oost:</b> de arcade (speelbaar!) en contact</li><li><b>Verder west:</b> de verhaalmodus: een tijdlijn van de dinotijd tot nu, die je omhoog rijdt</li><li><b>Noord:</b> de projectentoren: spring steeds hoger, elk project staat op een eigen verdieping. Daarachter de puntenkaart.</li></ul>
+      <ul><li><b>West:</b> over mij, en verderop mijn CV</li><li><b>Oost:</b> de arcade (speelbaar!) en contact. Achter de arcade: <b>De Uitdaging</b>, een parcours met springblokken, valblokken en een draaiende balk. Haal de vlag zo snel als je kunt!</li><li><b>Verder west:</b> de verhaalmodus: een tijdlijn van de dinotijd tot nu, die je omhoog rijdt</li><li><b>Noord:</b> de projectentoren: spring steeds hoger, elk project staat op een eigen verdieping. Daarachter de puntenkaart.</li></ul>
       <p>Pas op: val je van een eiland, dan begin je weer helemaal bij de start. Bob kan je wel snel terug teleporteren.</p>`],
     ["Geheimen",`<p>Er liggen gouden munten verstopt. Sommige liggen op de weg, andere moet je met een sprong pakken.</p>
       <ul><li>De gele springplank op dit eiland schiet je naar een eiland in de lucht.</li><li>Het platform aan de zuidkant vaart heen en weer.</li><li>Achter de puntenkaart moet je over een gat springen. Neem een aanloop!</li><li>Klim helemaal naar de top van de projectentoren. Val je eraf, dan begin je weer bij de start!</li></ul>`],
@@ -458,9 +458,9 @@ function mover(x,y,z,w,d,axis,a,b,period){
   const m={p,g,x,y,z,w,d,axis,a,b,period}; movers.push(m); setMover(m,0); return m;
 }
 function setMover(m,t){ const s=.5-.5*Math.cos(t*Math.PI*2/m.period), v=m.a+(m.b-m.a)*s;
-  const cx=m.axis==="x"?v:m.x, cz=m.axis==="z"?v:m.z, p=m.p;
+  const cx=m.axis==="x"?v:m.x, cz=m.axis==="z"?v:m.z, cy=m.axis==="y"?v:m.y, p=m.p; p.y0=p.y1=cy;
   p.dx=cx-(p.x0+p.x1)/2; p.dz=cz-(p.z0+p.z1)/2;
-  p.x0=cx-m.w/2; p.x1=cx+m.w/2; p.z0=cz-m.d/2; p.z1=cz+m.d/2; m.g.position.set(cx,m.y,cz); }
+  p.x0=cx-m.w/2; p.x1=cx+m.w/2; p.z0=cz-m.d/2; p.z1=cz+m.d/2; m.g.position.set(cx,cy,cz); }
 
 /* ---------- de fiets (met fietser) ---------- */
 function tube(a,b,r,color,parent){ const d=new THREE.Vector3().subVectors(b,a), L=d.length();
@@ -591,10 +591,20 @@ const LEVELS=[
   build(A,B){ shelf(A[0],A[1],A[2]); cart(B[0],B[1],B[2]); }},
  {y:"2025",sub:"Nova College",t:"Software Developer",p:"In 2025 begint Sander aan MBO 4 Software Developer op het Nova College in Beverwijk. Python, C#, JavaScript, PHP, SQL: hier gaat het echt beginnen.",
   build(A,B){ laptop(A[0],A[1],A[2]); place("building-small-d",B[0],B[1],B[2],4,0); ob(B[0],B[1],B[2],2.4); }},
+ {y:"november 2025",sub:"1 november",t:"Hangman in C#",p:"Op 1 november 2025 zet Sander zijn eerste eigen project op GitHub: Hangman, een spel in de console in C#. Je kiest zelf hoeveel pogingen je krijgt. In de woordenlijst staan Pokémon, Batman, een printer en een eiwitnaam van honderden letters. (repo: Hangman1)",
+  build(A,B){ gallows(A[0],A[1],A[2]); screenProp(B[0],B[1],B[2],textTex(512,320,"#12121a",[["HANGMAN",'800 60px "Bricolage Grotesque"',"#ffd23f",90],["_ A _ _ _ _",'700 52px monospace',"#fff",180],["pogingen: 5",'700 34px monospace',"#7cf29a",260]]),2.6,1.6); }},
+ {y:"december 2025",sub:"17 december",t:"Advent of Code",p:"Op 17 december 2025 doet Sander mee aan Advent of Code: elke dag in december een programmeerpuzzel. Zijn oplossing in C# leest een lijst met draaien naar links (L) en rechts (R) aan een cijferslot en telt hoe vaak het slot op 0 komt. (repo: AOC)",
+  build(A,B){ xmasTree(A[0],A[1],A[2]); screenProp(B[0],B[1],B[2],textTex(512,320,"#0f0f23",[["Advent of Code",'700 46px monospace',"#00cc00",90],["L68  R48  L5",'700 40px monospace',"#ffff66",170],["slot op 0: ★",'700 40px monospace',"#fff",250]]),2.6,1.6); }},
+ {y:"januari 2026",sub:"14 januari",t:"De eerste portfolio",p:"Op 14 januari 2026 maakt Sander zijn eerste portfoliosite: portfolio.github.io, met een index.php en een eigen stylesheet. Bijna een jaar later wordt dat deze 3D-wereld.",
+  build(A,B){ screenProp(A[0],A[1],A[2],textTex(512,320,"#f4f6fb",[["portfolio",'800 64px "Bricolage Grotesque"',"#1d1b24",120],["index.php + css.css",'700 34px monospace',"#5a5a7a",200],["▢ ▢ ▢",'700 44px monospace',"#3fb6ff",270]])); folder(B[0],B[1],B[2]); }},
+ {y:"januari 2026",sub:"16 december - 29 januari",t:"Minesweeper",p:"Samen met Manoa maakt Sander Minesweeper in Python, gespeeld in de console: je typt een rij en kolom om een vakje open te maken, of f ervoor voor een vlag. Het plan: een veld van 20 bij 20 met 100 mijnen. Pas op: in dit veld liggen ook mijnen!",
+  build(A,B){ mineField(A[0]-1,A[1],A[2]+1); screenProp(B[0],B[1],B[2],textTex(512,320,"#12121a",[["1 1 2 ■ ■",'700 46px monospace',"#9fd8ff",100],["■ F 3 ■ 1",'700 46px monospace',"#9fd8ff",170],["move: f 2 1",'700 36px monospace',"#7cf29a",250]]),2.6,1.6); }},
  {y:"mei 2026",sub:"13 mei",t:"De Zelda-app",p:"Op 13 mei 2026 begint Sander aan zijn eerste mobiele app, in Java: een compendium waarin je door alles uit Zelda bladert.",
   build(A,B){ screenProp(A[0],A[1],A[2],imgTex("img/projecten/zelda.jpg"),2,3.4,"phone"); screenProp(B[0],B[1],B[2],textTex(512,320,"#1d1b24",[["Java",'800 90px "Bricolage Grotesque"',"#ffb347",170],["Android",'700 40px "Atkinson Hyperlegible"',"#7cf29a",250]]),2.6,1.6); }},
  {y:"juni 2026",sub:"5 juni",t:"OOP in C#",p:"Op 5 juni 2026 staat OOP op GitHub: een consoleprogramma in C# met klassen, overerving en interfaces.",
   build(A,B){ screenProp(A[0],A[1],A[2],imgTex("img/projecten/oop.jpg")); screenProp(B[0],B[1],B[2],textTex(512,320,"#12121a",[["class Game : IPlay",'700 40px monospace',"#7cf29a",130],["{ ... }",'700 40px monospace',"#9fd8ff",200]]),2.6,1.6); }},
+ {y:"juni 2026",sub:"keuzedeel game",t:"Unity en VR",p:"Ook op 5 juni 2026: het keuzedeel Game in Unity (C#), met VR-handen (XR Hands), fakkels, muren en een vijand met eigen AI (Enemy_ai.cs). Het was een oefenproject: de echte eindgame werd later de Godot-game. (repo: Game-Keuzedeel)",
+  build(A,B){ vrHeadset(A[0],A[1],A[2]); torch(B[0]-1.2,B[1],B[2]); torch(B[0]+1.2,B[1],B[2]); skeleton(B[0],B[1],B[2]-1.6); }},
  {y:"september 2026",sub:"4 en 14 september",t:"Godot en Frameworks",p:"Op 4 september 2026 begint de top-down game in Godot (GDScript), voor het gameproject. Op 14 september volgt Frameworks: een Pokédex in Django.",
   build(A,B){ screenProp(A[0],A[1],A[2],imgTex("img/projecten/godot.jpg")); screenProp(B[0],B[1],B[2],imgTex("img/projecten/frameworks.jpg")); }},
  {y:"september 2026",sub:"28 september",t:"The Binding of Sander",p:"Op 28 september 2026 begint Sander aan een mod voor The Binding of Isaac, in Lua. Hij komt op de Steam Workshop.",
@@ -696,6 +706,28 @@ function network(x,y,z){ const a=place("arcade-cabinet",x-1.4,y,z,9,.4), b=place
 function scoreboard(x,y,z){ screenProp(x,y,z,textTex(400,520,"#0b0d2a",[["TOP 10",'800 64px "Bricolage Grotesque"',"#ffd23f",80],["1  SAN   6660",'700 38px monospace',"#fff",170],["2  TIM   2140",'700 38px monospace',"#fff",230],["3  LEX    730",'700 38px monospace',"#fff",290],["(testgegevens)",'700 26px "Atkinson Hyperlegible"',"#9aa",470]]),1.8,2.34); }
 function cards(x,y,z){ [["H",0xffffff,-0.8,-.2],["?",0xffffff,.8,.2]].forEach(([s,c,dx,r])=>{ const t=textTex(256,360,"#fffdf7",[[s==="H"?"8 ♥":"?",'800 110px "Bricolage Grotesque"',s==="H"?"#d22":"#1d1b24",220]]);
   const m=new THREE.Mesh(B(1.3,1.8,.06),[mat(0xffffff),mat(0xffffff),mat(0xffffff),mat(0xffffff),new THREE.MeshStandardMaterial({map:t}),mat(0x2a2f86)]); m.position.set(x+dx,y+1.2,z); m.rotation.y=r; m.castShadow=true; scene.add(m); prop(m,.7,1.2,.9); }); }
+function gallows(x,y,z){ add(B(2.6,.3,1.2),0x7a5a3a,x,y+.15,z); add(B(.3,4,.3),0x7a5a3a,x-1,y+2,z); add(B(2.2,.3,.3),0x7a5a3a,x,y+3.9,z); add(B(.05,.9,.05),0xdddddd,x+.9,y+3.35,z);
+  const g=new THREE.Group(); g.position.set(x+.9,y+2.9,z); scene.add(g); add(new THREE.SphereGeometry(.3,10,8),0xfff1d6,0,0,0,g); add(B(.15,.9,.15),0x1d1b24,0,-.75,0,g);
+  campAnim.push(t=>{ g.rotation.z=Math.sin(t*1.4)*.12; }); ob(x-1,y,z,.5); }
+function xmasTree(x,y,z){ add(new THREE.CylinderGeometry(.25,.3,.8,6),0x6b4a33,x,y+.4,z); [[1.7,1.6,1.4],[1.3,1.4,2.4],[.9,1.2,3.3]].forEach(([r,h,yy])=>add(new THREE.ConeGeometry(r,h,8),0x2f8f46,x,y+yy,z));
+  const star=add(new THREE.OctahedronGeometry(.35),0xffd23f,x,y+4.2,z,scene,GLOW(0xffb000,1)); const balls=[];
+  for(let i=0;i<9;i++){ const a=i*2.2, h=1.2+i*.28, r=1.4-i*.12; balls.push(add(new THREE.SphereGeometry(.13,8,6),[0xff4f8b,0x3fb6ff,0xffd23f][i%3],x+Math.cos(a)*r,y+h,z+Math.sin(a)*r,scene,GLOW([0xff4f8b,0x3fb6ff,0xffd23f][i%3],.6))); }
+  campAnim.push(t=>{ star.rotation.y=t*1.5; balls.forEach((b,i)=>b.material.emissiveIntensity=.3+.7*(Math.sin(t*3+i)>.3?1:0)); }); ob(x,y,z,1.5); }
+function folder(x,y,z){ add(B(2.4,1.7,.3),0xffc83d,x,y+1.2,z); add(B(1,.3,.3),0xffc83d,x-.7,y+2.2,z); add(B(2.2,1.4,.1),0xfff3c4,x,y+1.3,z+.2); add(B(.4,.3,.4),0x1d1b24,x,y+.15,z); ob(x,y,z,1.2); }
+function vrHeadset(x,y,z){ const g=new THREE.Group(); g.position.set(x,y+1.6,z); scene.add(g); add(B(2,1.1,1),0x2b2935,0,0,0,g); add(B(1.9,.9,.1),0x3fb6ff,0,0,.52,g,GLOW(0x3fb6ff,.4)); add(B(2.2,.25,.25),0x1d1b24,0,.1,-.6,g);
+  add(new THREE.CylinderGeometry(.6,.8,.6,10),0x1d1b24,x,y+.3,z); campAnim.push(t=>{ g.rotation.y=Math.sin(t*.8)*.5; g.position.y=y+1.6+Math.sin(t*1.6)*.15; }); ob(x,y,z,1.2); }
+function torch(x,y,z){ add(B(.3,1.6,.3),0x5a3d2a,x,y+.8,z); const f=add(new THREE.ConeGeometry(.28,.7,6),0xff8a2a,x,y+1.95,z,scene,GLOW(0xff5a00,1)); campAnim.push(t=>{ f.scale.y=1+Math.sin(t*12+x)*.15; }); ob(x,y,z,.4); }
+function skeleton(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); scene.add(g); const W=0xeeeadf;
+  add(new THREE.SphereGeometry(.35,10,8),W,0,2.1,0,g); add(B(.7,.9,.3),W,0,1.4,0,g); for(const s of[-1,1]){ add(B(.15,.9,.15),W,s*.2,.45,0,g); add(B(.12,.8,.12),W,s*.5,1.4,0,g); }
+  add(B(.1,.1,.05),0x111111,-.12,2.15,.32,g); add(B(.1,.1,.05),0x111111,.12,2.15,.32,g);
+  campAnim.push((t,dt,p)=>{ const a=Math.atan2(p.x-g.position.x,p.z-g.position.z); g.rotation.y=a; g.position.x=x+Math.sin(t*.9)*1.2; }); prop(g,.5,0,1.1); }
+// minesweeper-veld: 6x6 tegels, op een paar liggen mijnen (je wipt omhoog)
+function mineField(x,y,z){ const n=5, s=1.1, mines=[[0,3],[2,1],[3,4],[4,0]];
+  for(let i=0;i<n;i++) for(let j=0;j<n;j++){ const isM=mines.some(([a,b])=>a===i&&b===j); const tx=x+(i-(n-1)/2)*s, tz=z+(j-(n-1)/2)*s;
+    const tile=add(B(s-.08,.14,s-.08),(i+j)%2?0xb9c2cc:0xa8b2bd,tx,y+.07,tz); tile.receiveShadow=true;
+    if(!isM){ const c=mines.filter(([a,b])=>Math.abs(a-i)<=1&&Math.abs(b-j)<=1).length; if(c){ const m=new THREE.Mesh(new THREE.PlaneGeometry(.7,.7),new THREE.MeshBasicMaterial({map:textTex(64,64,"rgba(0,0,0,0)",[[String(c),'800 52px monospace',["","#1f6fff","#1c9a3a","#e0302a"][c]||"#7a1fa0",50]]),transparent:true})); m.rotation.x=-Math.PI/2; m.position.set(tx,y+.15,tz); scene.add(m); } continue; }
+    let cool=0; const flag=new THREE.Group(); flag.position.set(tx,y+.14,tz); scene.add(flag); add(B(.05,.7,.05),0x333333,0,.35,0,flag); add(B(.3,.22,.03),0xff3b3b,.16,.58,0,flag);
+    campAnim.push((t,dt,p)=>{ cool-=dt; if(cool<=0&&grounded&&Math.abs(p.x-tx)<s/2+.2&&Math.abs(p.z-tz)<s/2+.2&&Math.abs(p.y-y)<.6){ cool=1.2; vy=10; grounded=false; coyote=0; for(let k=0;k<10;k++) puff(tx+(Math.random()-.5)*1.4,y+.3,tz+(Math.random()-.5)*1.4,1.1); toast("BOEM! Een mijn."); } }); } }
 function trophy(x,y,z){ add(new THREE.CylinderGeometry(.8,1,.6,12),0x1d1b24,x,y+.3,z); add(new THREE.CylinderGeometry(.2,.2,1,8),0xffd23f,x,y+1.1,z,scene,{metalness:.6,roughness:.3}); const c=add(new THREE.CylinderGeometry(1.1,.35,1.4,14),0xffd23f,x,y+2.3,z,scene,{metalness:.6,roughness:.3,...GLOW(0xffa000,.2)});
   campAnim.push(t=>{ c.rotation.y=t; }); ob(x,y,z,1); }
 
@@ -761,6 +793,104 @@ prop(place("flag",0,3,-99,4),.5,0,1.2); prop(place("flag",38,8,29,4),.5,0,1.2); 
 signBoard(6,3,-68,3.4,1.4,(g,w,h)=>{ g.fillStyle="#ffd23f"; g.fillRect(0,0,w,h); g.fillStyle="#1d1b24"; g.textAlign="center"; g.font='800 52px "Bricolage Grotesque"'; g.fillText("SPRING! ↑",w/2,90); });
 // vlaggen bij elke plek
 zones.forEach(zn=>{ if(!PROJ.some(p=>p.id===zn.id)&&!zn.id.startsWith("tl")) prop(place("flag",zn.x+3.4,zn.y,zn.z-2.4,3,rnd()*6),.5,0,1.2); });
+
+
+/* =====================================================================
+   DE UITDAGING: een platformparcours achter het arcade-eiland.
+   Springblokken, bewegende platforms, valblokken, ritmeblokken,
+   een draaiende balk en een lift. Haal de vlag zo snel mogelijk,
+   en vind de 3 kristallen. Je beste tijd wordt bewaard.
+   ===================================================================== */
+const CH={start:{x:66,y:2,z:0,h:-Math.PI/2},chk:null,run:false,t0:0,time:0,gems:0,done:false,best:+localStorage.getItem("uitdagingBest")||0,bestGems:+localStorage.getItem("uitdagingGems")||0};
+const chIsles=[];
+function chIsle(x,z,w,d,top,col=0xffc94d){ const p=island(x,z,w,d,top,col); chIsles.push(p); return p; }
+function chBlock(x,y,z,w=4,d=4,col=0xff8a3d){ const p={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,y0:y,y1:y,thick:2,safe:false}; plats.push(p);
+  const m=add(B(w,1.2,d),col,x,y-.6,z); add(B(w-.6,.1,d-.6),0xffffff,0,.61,0,m,{transparent:true,opacity:.35}); return {p,m}; }
+const hide=p=>{ p.x0+=1e5; p.x1+=1e5; }, show=p=>{ if(p.x0>5e4){ p.x0-=1e5; p.x1-=1e5; } };
+road(48,59,-3.5,3.5,2,2,"x");                 // arcade-eiland -> start van de uitdaging
+const CHS=chIsle(66,0,14,14,2,0x8ccf62);
+label("De Uitdaging →",58,5.4,0);
+zone("uitdaging",64,2,-4);
+// startlijn
+const startLine=add(B(.6,.06,14),0xffffff,72.6,2.03,0); startLine.receiveShadow=true;
+for(let i=0;i<7;i++) add(B(.6,.07,1),0x1d1b24,72.6+(i%2?.3:-.3)*0,2.035,-6.5+i*2).scale.x=.5;
+for(const z of[-6.6,6.6]){ add(B(.4,4,.4),0xfffaf0,72.6,4,z); }
+signBoard(72.6,5.4,0,6,1.2,(g,w,h)=>{ g.fillStyle="#ff3b5c"; g.fillRect(0,0,w,h); g.fillStyle="#fff"; g.textAlign="center"; g.font='800 64px "Bricolage Grotesque"'; g.fillText("START",w/2,h/2+22); });
+
+// 1. springblokken die steeds hoger gaan (zigzag)
+[[78,3,2],[84.5,4,-2],[91,5,2],[97.5,6,-1]].forEach(([x,y,z])=>chBlock(x,y,z));
+chBlock(91,5,-6.5,3,3,0xc58cff);               // zijblok met een kristal
+// 2. eiland + bewegend platform over een groot gat
+const CH1=chIsle(106,0,10,10,7);
+const chMover=mover(123,7,0,5,5,"x",116,130,6);
+const CH2=chIsle(140,0,10,10,7);
+// 3. valblokken: ze vallen even nadat je erop staat
+const crumbles=[149,154.5,160,165.5].map((x,i)=>({...chBlock(x,7,i%2?1:-1,4,4,0xd9a35a),y:7,state:0,tm:0}));
+const CH3=chIsle(176,0,10,10,7);
+// 4. ritmeblokken: roze en blauw wisselen om de beurt
+const beats=[[185,8,0],[191.5,8,0],[198,8,0],[204.5,8,0]].map(([x,y,z],i)=>({...chBlock(x,y,z,5,5,i%2?0x3fb6ff:0xff4f8b),set:i%2,y}));
+const BEAT=2.4;
+// 5. eiland met een draaiende balk
+const CH4=chIsle(214,0,12,12,8);
+plats.push({x0:213,x1:215,z0:-1,z1:1,y0:9.7,y1:9.7,thick:1.7,safe:false});
+add(new THREE.CylinderGeometry(1,1.1,1.7,12),0x1d1b24,214,8.85,0);
+const spinBar=new THREE.Group(); spinBar.position.set(214,8.6,0); scene.add(spinBar);
+add(B(12,.5,.5),0xff3b3b,0,0,0,spinBar); for(let i=-5;i<=5;i+=2) add(B(.52,.52,.52),0xffffff,i,0,0,spinBar);
+// 6. de lift naar de vlag
+const chLift=mover(225,8,0,5,5,"y",8,16,6);
+const CHG=chIsle(236,0,12,12,16,0xffe08a);
+// de vlag
+const pole=add(new THREE.CylinderGeometry(.18,.18,9,10),0xeeeeee,239,20.5,0,scene,{metalness:.5,roughness:.3});
+add(new THREE.SphereGeometry(.45,12,10),0xffd23f,239,25.2,0,scene,GLOW(0xffb000,.6)); add(B(1.6,.5,1.6),0x1d1b24,239,16.25,0);
+const flagM=add(B(.05,1.6,2.4),0x7cf29a,239,23.6,1.25,scene,GLOW(0x2fd46a,.3)); ob(239,16,0,.5);
+// terug-ring op het doel-eiland
+const chBack=new THREE.Mesh(new THREE.TorusGeometry(1.8,.28,10,32),mat(0x3fb6ff,GLOW(0x3fb6ff,.8))); chBack.position.set(233,18.2,4); scene.add(chBack);
+label("terug",233,21.2,4);
+// checkpoints
+const chks=[CH2,CH4].map(p=>{ const x=(p.x0+p.x1)/2, z=p.z1-2, y=p.y0; const g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
+  add(B(.18,3,.18),0xffffff,0,1.5,0,g); const f=add(B(1.4,.9,.05),0xbbbbbb,.75,2.5,0,g); return {p,x,y,z,f,on:false}; });
+// kristallen (3 stuks, een beetje verstopt)
+const GEMS=[[91,5+2.6,-6.5],[123,7+3.8,0],[214,9.7+1.6,0]].map(([x,y,z])=>{ const m=add(new THREE.OctahedronGeometry(.6),0x6ff0ff,x,y,z,scene,{...GLOW(0x22c8ff,.8),metalness:.3,roughness:.2}); m.userData.y=y; return m; });
+
+INFO.uitdaging={tag:"Uitdaging",label:"De Uitdaging",tabs:[["Hoe werkt het?",`<p>Een parcours van blokken in de lucht. Rij over de startlijn en haal zo snel mogelijk de vlag. De tijd loopt bovenin.</p>
+<ul><li><b>Oranje blokken:</b> spring van blok naar blok, steeds een beetje hoger.</li><li><b>Blauw platform:</b> rijdt heen en weer. Spring erop en eraf.</li><li><b>Houten blokken:</b> die vallen kort nadat je erop staat. Doorrijden!</li><li><b>Roze en blauwe blokken:</b> wisselen om de beurt. Als ze knipperen, verdwijnen ze bijna.</li><li><b>Rode balk:</b> draait rond. Spring eroverheen.</li><li><b>Lift:</b> wacht tot hij boven is en rij naar de vlag.</li></ul>
+<p>Er liggen ook <b>3 kristallen</b>. Twee checkpoints (de witte vlaggen) onthouden waar je was als je valt.</p><p id="chRec"></p>`]]};
+function chRecText(){ return CH.best?`<b>Jouw record:</b> ${CH.best.toFixed(1).replace(".",",")} seconden, ${CH.bestGems} van de 3 kristallen.`:"Nog geen record. Rij over de startlijn!"; }
+INFO.uitdaging.tabs[0][1]=INFO.uitdaging.tabs[0][1].replace('<p id="chRec"></p>',`<p id="chRec">${chRecText()}</p>`);
+const inChallenge=p=>p.x>58&&p.x<250&&Math.abs(p.z)<20;
+function chFinish(){ CH.run=false; CH.done=true; const tm=CH.time; let msg=`Vlag gehaald in ${tm.toFixed(1).replace(".",",")} s`;
+  if(!CH.best||tm<CH.best){ if(CH.best) msg+=" · nieuw record!"; CH.best=tm; CH.bestGems=Math.max(CH.bestGems,CH.gems); localStorage.setItem("uitdagingBest",tm.toFixed(2)); }
+  if(CH.gems>CH.bestGems) CH.bestGems=CH.gems; localStorage.setItem("uitdagingGems",CH.bestGems);
+  INFO.uitdaging.tabs[0][1]=INFO.uitdaging.tabs[0][1].replace(/<p id="chRec">.*?<\/p>/s,`<p id="chRec">${chRecText()}</p>`);
+  toast(msg+(CH.gems?` · ${CH.gems}/3 kristallen`:""));
+  for(let i=0;i<24;i++) setTimeout(()=>puff(239+(Math.random()-.5)*6,16+Math.random()*8,(Math.random()-.5)*6,1.4),i*40); }
+function chReset(){ CH.run=false; CH.done=false; CH.time=0; CH.gems=0; CH.chk=null; GEMS.forEach(g=>g.visible=true); chks.forEach(c=>{ c.on=false; c.f.material=mat(0xbbbbbb); }); crumbles.forEach(c=>{ c.state=0; show(c.p); c.m.position.y=c.y-.6; c.m.visible=true; }); }
+campAnim.push((t,dt,p)=>{
+  // ritmeblokken
+  const ph=Math.floor(t/BEAT)%2, left=BEAT-(t%BEAT);
+  beats.forEach(b=>{ const on=b.set===ph; if(on) show(b.p); else hide(b.p); const blink=on&&left<.7&&Math.floor(t*10)%2;
+    b.m.visible=on?!blink:true; b.m.scale.set(on?1:.92,on?1:.25,on?1:.92); b.m.position.y=on?b.y-.6:b.y-.15; });
+  // valblokken
+  crumbles.forEach(c=>{ if(c.state===0&&grounded&&onPlat===c.p){ c.state=1; c.tm=.45; }
+    if(c.state===1){ c.tm-=dt; c.m.position.x=(c.p.x0+c.p.x1)/2+Math.sin(t*60)*.08; if(c.tm<=0){ c.state=2; c.tm=3; hide(c.p); } }
+    else if(c.state===2){ c.tm-=dt; c.m.position.y-=dt*12; c.m.visible=c.m.position.y>-20; if(c.tm<=0){ c.state=0; show(c.p); c.m.position.set((c.p.x0+c.p.x1)/2,c.y-.6,(c.p.z0+c.p.z1)/2); c.m.visible=true; } } });
+  // draaiende balk: duwt je eraf als je niet springt
+  spinBar.rotation.y=t*1.5;
+  if(Math.abs(p.y-8)<.9&&Math.hypot(p.x-214,p.z)<6.3){ const a=-spinBar.rotation.y, ux=Math.cos(a), uz=Math.sin(a), rx=p.x-214, rz=p.z, along=rx*ux+rz*uz, perp=-rx*uz+rz*ux;
+    if(Math.abs(along)<6&&Math.abs(perp)<.9&&Math.hypot(rx,rz)>1.2){ const s=Math.sign(along)*Math.sign(1.5), tx=-uz*Math.sign(along), tz=ux*Math.sign(along); vx=tx*12+rx/Math.hypot(rx,rz)*4; vz=tz*12+rz/Math.hypot(rx,rz)*4; vy=8; grounded=false; coyote=0; speed=0; toast("Au! De balk."); } }
+  flagM.scale.z=1+Math.sin(t*5)*.08; chBack.rotation.y+=dt;
+  GEMS.forEach(g=>{ if(!g.visible) return; g.rotation.y+=dt*2; g.position.y=g.userData.y+Math.sin(t*3+g.position.x)*.15;
+    if(Math.hypot(g.position.x-p.x,g.position.y-(p.y+1.2),g.position.z-p.z)<2){ g.visible=false; CH.gems++; toast(`Kristal ${CH.gems} van 3!`); for(let i=0;i<8;i++) puff(g.position.x,g.position.y,g.position.z,.8); } });
+  // checkpoints
+  chks.forEach(c=>{ if(!c.on&&grounded&&onPlat===c.p){ c.on=true; c.f.material=mat(0x7cf29a,GLOW(0x2fd46a,.4)); CH.chk={x:c.x,y:c.y,z:c.z-2,h:-Math.PI/2}; toast("Checkpoint!"); } });
+  // tijd
+  const onStart=p.x<72.6&&Math.abs(p.y-2)<1.5&&p.x>59;
+  if(onStart&&(CH.done||CH.run||CH.time)){ if(p.x<70) chReset(); }
+  if(!CH.run&&!CH.done&&p.x>72.6&&p.x<75&&Math.abs(p.z)<7&&Math.abs(p.y-2)<2){ chReset(); CH.run=true; CH.t0=t; toast("Go!"); }
+  if(CH.run) CH.time=t-CH.t0;
+  if(CH.run&&Math.hypot(p.x-239,p.z)<2.2&&p.y>15.5){ chFinish(); }
+  if(Math.hypot(p.x-chBack.position.x,p.z-chBack.position.z)<1.8&&Math.abs(p.y-16)<1.5&&!respawning){ teleport({x:CH.start.x,y:2,z:CH.start.z}); setTimeout(()=>{ heading=CH.start.h; },300); }
+});
 
 // huisjes en bomen als decoratie
 place("building-small-c",-45,2,-7.5,4,0); ob(-45,2,-7.5,2.4);
@@ -875,6 +1005,7 @@ function wireForm(){ const f=$("#msgForm"); if(!f) return; const st=f.querySelec
 }
 
 /* ---------- Bob: vragen beantwoorden en teleporteren ---------- */
+const tlOf=w=>"tl"+LEVELS.findIndex(L=>L.t.includes(w));
 const PLACES=[ // id, naam, woorden waar je op herkent waar iemand heen wil
   ["help","het startpunt",/start|begin|uitleg|hoe werkt/],
   ["over","Over mij",/over (mij|hem|sander)|wie is|robot/],
@@ -889,7 +1020,13 @@ const PLACES=[ // id, naam, woorden waar je op herkent waar iemand heen wil
   ["punten","de puntenkaart",/punt|studiepunt|voortgang|afgetekend/],
   ["contact","Contact",/contact|mail|bericht|bereik/],
   ["tl0","de verhaalmodus",/verhaal|tijdlijn|campagne|campaign|story|dino|geschiedenis/],
-  ["tl18","het eiland over deze website",/website|site|portfolio/],
+  ["uitdaging","de uitdaging (het platformparcours)",/uitdaging|parcours|challenge|platform|parkour|obby|mario/],
+  [tlOf("Hangman"),"het Hangman-eiland",/hangman|galgje/],
+  [tlOf("Advent"),"het Advent of Code-eiland",/advent|\baoc\b/],
+  [tlOf("Minesweeper"),"het Minesweeper-eiland",/minesweeper|mijnenveger|manoa/],
+  [tlOf("Unity"),"het Unity-eiland",/unity|\bvr\b|keuzedeel/],
+  [tlOf("eerste portfolio"),"het eiland van de eerste portfolio",/oude portfolio|eerste portfolio|portfolio\.github|php-site/],
+  ["tl"+(LEVELS.length-1),"het eiland over deze website",/website|site|portfolio/],
   ["top","de top van de toren",/\btop\b|beloning|helemaal boven/],
 ];
 const placeFor=q=>PLACES.find(([,,re])=>re.test(q));
@@ -930,7 +1067,7 @@ Zo ben je:
 Zo denk je na:
 - Geef een duidelijk, concreet antwoord. Combineer gerust informatie uit verschillende delen hieronder.
 - Je kunt bezoekers teleporteren naar een plek in de wereld. Onder je antwoord verschijnt dan vanzelf een knop "breng me erheen". Zeg dus gerust: "Ik kan je erheen brengen."
-- Plekken: de verhaalmodus (ver in het westen achter Over mij: een tijdlijn die je omhoog rijdt, van de dinotijd via Sanders leven en projecten tot vandaag), het startpunt (uitleg en besturing), Over mij (west), de arcade (oost, speelbaar), de projectentoren (noord, je springt steeds hoger en elk project staat op een eigen verdieping), het CV (noordwest), contact (noordoost) en de puntenkaart (helemaal noord).
+- Plekken: de verhaalmodus (ver in het westen achter Over mij: een tijdlijn die je omhoog rijdt, van de dinotijd via Sanders leven en projecten tot vandaag), De Uitdaging (oost, achter de arcade: een platformparcours met tijd, checkpoints en 3 kristallen; je beste tijd wordt bewaard), het startpunt (uitleg en besturing), Over mij (west), de arcade (oost, speelbaar), de projectentoren (noord, je springt steeds hoger en elk project staat op een eigen verdieping), het CV (noordwest), contact (noordoost) en de puntenkaart (helemaal noord).
 - Besturing: WASD of pijltjes om te fietsen, spatie om te springen, E om het menu bij een vlag te openen, R om terug te gaan, T om met jou te praten. Er liggen ook munten en geheime eilanden. Wie van een eiland valt, begint weer bij de start.
 - Algemene vragen (over programmeren, school, techniek) beantwoord je gewoon goed en correct, in eenvoudige woorden.
 
@@ -945,7 +1082,7 @@ Regels:
 TELEPORTEREN (belangrijk):
 - Je kunt de bezoeker naar elke plek hieronder brengen. Zet daarvoor aan het EIND van je antwoord precies een code: [[tp:ID]] (bijvoorbeeld [[tp:arcade]]).
 - Doe dat altijd als de bezoeker ergens heen wil (ook als hij het anders zegt, bijvoorbeeld "laat me de arcade zien", "waar is het cv", "breng me naar de originele website"), en ook als je zelf een plek aanraadt.
-- Kies het ID dat er het best bij past. Bestaat iets niet meer precies (bijvoorbeeld de oude gewone website), kies dan de plek die er het meest over gaat (voor de website: tl18) en zeg dat kort.
+- Kies het ID dat er het best bij past. Bestaat iets niet meer precies (bijvoorbeeld de oude gewone website), kies dan de plek die er het meest over gaat (voor de website: tl${LEVELS.length-1}) en zeg dat kort.
 - Je mag ook coordinaten gebruiken: [[tp:x,y,z]]. Gebruik alleen coordinaten van de lijst of vlakbij.
 - Schrijf de code nooit uit in gewone woorden en zeg niet "breng me erheen": er verschijnt vanzelf een knop.
 - De bezoeker is nu bij x=${bike.position.x.toFixed(0)}, y=${bike.position.y.toFixed(0)}, z=${bike.position.z.toFixed(0)} (dichtstbij: ${spotAt(bike.position.x,bike.position.y,bike.position.z)?.name}). Noord is -z, oost is +x.
@@ -1048,7 +1185,9 @@ let heading=0, speed=0, vx=0, vz=0, vy=0, grounded=true, coyote=0, onPlat=S, ste
 let safe={...START};
 bike.position.set(START.x,START.y,START.z);
 function respawn(toStart){ if(respawning) return; respawning=.5; $("#fade").classList.add("on");
-  if(toStart){ const camp=bike.position.x<-62; safe=camp?{...CAMP_START}:{...START}; setTimeout(()=>toast(camp?"Gevallen! Terug naar de dinotijd.":"Gevallen! Terug naar de start."),300); }
+  if(toStart){ const camp=bike.position.x<-62, ch=inChallenge(bike.position);
+    safe=camp?{...CAMP_START}:ch?{...(CH.chk||CH.start)}:{...START};
+    setTimeout(()=>toast(camp?"Gevallen! Terug naar de dinotijd.":ch?(CH.chk?"Gevallen! Terug naar je checkpoint.":"Gevallen! Probeer het nog eens."):"Gevallen! Terug naar de start."),300); }
   setTimeout(()=>{ bike.position.set(safe.x,safe.y+.1,safe.z); heading=safe.h; speed=vx=vz=vy=0; grounded=true; $("#fade").classList.remove("on"); },250); }
 
 const clock=new THREE.Clock(), camT=new THREE.Vector3(); let camY=0;
@@ -1178,7 +1317,10 @@ function step(){
     const inCamp=p.x<-62&&p.y>-5;
     if(lv&&lv!==curLevel){ curLevel=lv; $("#yearTxt").textContent=lv.L.y; $("#yearSub").textContent=lv.L.t; yearHud.classList.remove("pop"); void yearHud.offsetWidth; yearHud.classList.add("pop");
       if(lv.i===0&&!campHello){ campHello=true; toast("Verhaalmodus: rij omhoog door de tijd!"); } }
-    yearHud.classList.toggle("on",inCamp&&!!curLevel&&!menuOpen); }
+    const inCh=inChallenge(p)&&(CH.run||CH.done);
+    if(inCh){ yearHud.querySelector("small").textContent=CH.done?"FINISH!":"UITDAGING"; $("#yearTxt").textContent=CH.time.toFixed(1).replace(".",",")+" s"; $("#yearSub").textContent=`kristallen ${CH.gems}/3`+(CH.best?` · record ${CH.best.toFixed(1).replace(".",",")} s`:""); curLevel=null; }
+    else if(yearHud.querySelector("small").textContent!=="VERHAALMODUS") yearHud.querySelector("small").textContent="VERHAALMODUS";
+    yearHud.classList.toggle("on",((inCamp&&!!curLevel)||inCh)&&!menuOpen); }
   robotHead.rotation.y=Math.sin(t*.8)*.35; robotHead.position.y=3.8+Math.sin(t*2)*.08;
 
   // camera: van achter en boven, zoals een wereldkaart
