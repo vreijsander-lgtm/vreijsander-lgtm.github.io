@@ -416,8 +416,7 @@
   <div class="wrap">
     <div class="contact-box">
       <span class="tape"></span><span class="tape pink r"></span>
-      <span class="hand" style="font-size:28px;color:var(--pink)">stuur me een berichtje</span>
-      <h2 style="margin-top:4px">Iets samen maken, of een vraag?</h2>
+      <h2>Contact</h2>
       <a class="mail" href="mailto:Sandervreij@gmail.com">Sandervreij@gmail.com</a>
       <div class="contact-row">
         <button class="btn ink" id="copyMail" type="button">Kopieer mijn mail</button>
@@ -439,7 +438,7 @@
 <script>
 const $ = s => document.querySelector(s);
 const toast = msg => { const t=$("#toast"); t.textContent=msg; t.classList.add("show"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("show"),2200); };
-$("#copyMail").onclick = () => navigator.clipboard.writeText("Sandervreij@gmail.com").then(()=>toast("gekopieerd!")).catch(()=>toast("Sandervreij@gmail.com"));
+$("#copyMail").onclick = () => navigator.clipboard.writeText("Sandervreij@gmail.com").then(()=>toast("Gekopieerd")).catch(()=>toast("Sandervreij@gmail.com"));
 
 /* ---------- projecten ---------- */
 const GH = "https://github.com/vreijsander-lgtm/";
