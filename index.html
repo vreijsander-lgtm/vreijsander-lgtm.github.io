@@ -865,7 +865,7 @@ const portrait=()=>innerHeight>innerWidth;
 const RAD=.9, G=34;
 function step(){
   const dt=Math.min(clock.getDelta(),.05); t+=dt;
-  if(respawning>0) respawning-=dt;
+  respawning=Math.max(0,respawning-dt);
   movers.forEach(m=>setMover(m,t));
   const steer=menuOpen?0:(K.left?1:0)-(K.right?1:0);
   const up=menuOpen?0:K.up, down=menuOpen?0:K.down;
