@@ -46,10 +46,17 @@
   .touch div{display:flex;gap:12px}
   .touch button{pointer-events:auto;width:66px;height:66px;border-radius:50%;border:0;background:rgba(255,255,255,.85);font:800 24px sans-serif;color:var(--ink);box-shadow:0 4px 0 rgba(0,0,0,.18);touch-action:none;user-select:none;-webkit-user-select:none}
   .touch button:active,.touch button.on{transform:translateY(2px);box-shadow:0 2px 0 rgba(0,0,0,.18);background:#fff}
+  .coins{position:fixed;top:66px;right:20px;z-index:5;background:#ffd23f;color:var(--ink);font:700 15px "Atkinson Hyperlegible";padding:7px 14px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  .coins.pop{animation:cpop .35s}
+  @keyframes cpop{50%{transform:scale(1.25)}}
+  .site-bg{position:fixed;inset:0;z-index:12;display:none;flex-direction:column;background:#1d1b24}
+  .site-bg.open{display:flex;animation:pop .3s}
+  .site-bar{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;color:#fff;font:800 18px "Bricolage Grotesque"}
+  .site-bg iframe{flex:1;border:0;width:100%;background:#fff;border-radius:12px 12px 0 0}
   @media (pointer:coarse){.touch{display:flex}.keys{display:none}.prompt{bottom:100px}}
   @media (max-width:560px){.brand b{font-size:21px}.brand span{font-size:13px}.hud .btn{font-size:13px;padding:8px 12px}.panel{padding:24px 20px 20px}.panel h2{font-size:26px}}
 </style>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js"}}</script>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 </head>
 <body>
 <div class="loader" id="loader"><b>Eiland laden...</b></div>
@@ -58,6 +65,8 @@
   <a class="btn" href="site.html">Gewone site &rarr;</a>
 </div>
 <div class="keys" id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> of pijltjes om te rijden</div>
+<div class="coins" id="coins"></div>
+<div class="site-bg" id="siteBg"><div class="site-bar"><b>Mijn website</b><button class="btn go" id="siteClose" type="button">&larr; Terug naar het eiland</button></div><iframe id="siteFrame" title="De website van Sander"></iframe></div>
 <div class="prompt" id="prompt"><button class="btn go" id="promptBtn" type="button"></button></div>
 <div class="touch" id="touch">
   <div><button data-k="left" aria-label="Links">&#9664;</button><button data-k="right" aria-label="Rechts">&#9654;</button></div>
@@ -68,6 +77,7 @@
 
 <script type="module">
 import * as THREE from "three";
+import {GLTFLoader} from "three/addons/loaders/GLTFLoader.js";
 
 /* ---------- inhoud (alleen echte dingen van de gewone site) ---------- */
 const GH="https://github.com/vreijsander-lgtm/";
@@ -80,6 +90,7 @@ const PROJ=[
 ];
 const btns=l=>`<div class="row">${l.map(([t,u],i)=>`<a class="btn${i?"":" go"}" href="${u}"${u.startsWith("http")?' target="_blank" rel="noopener"':""}>${t}</a>`).join("")}</div>`;
 const INFO={
+  site:{label:"Mijn website",html:""},
   over:{label:"Over mij",html:`<span class="tag">Over mij</span><h2>Hoi, ik ben Sander</h2>
     <p>Ik ben 17 en zit in mijn tweede jaar Software Development op het Nova College in Beverwijk.</p>
     <p>Meestal ben ik bezig met games: in Python, C#, Godot of Unity.</p>
@@ -205,8 +216,12 @@ async function billboard(p,x,z){ const g=new THREE.Group(); g.position.set(x,0,z
   label(p.t.length>18?p.t.slice(0,17)+"…":p.t,x,8.2,z); }
 
 /* bomen, stenen en kratten */
-function tree(x,z,s){ add(new THREE.CylinderGeometry(.25*s,.35*s,1.4*s,6),0x8a5a36,x,.7*s,z); const c=[0x5fae4a,0x4f9a3e,0x6cbb52][Math.floor(rnd()*3)];
-  add(new THREE.ConeGeometry(1.6*s,2.6*s,7),c,x,2.4*s,z); add(new THREE.ConeGeometry(1.2*s,2*s,7),c,x,3.6*s,z); obstacles.push({x,z,r:.7*s}); }
+/* modellen: Kenney (CC0), in Blender klaargemaakt */
+const GL={}; const gltf=new GLTFLoader();
+await Promise.all(["vehicle-truck-red","trees-grass-trees-tall","trees-decoration-forest","cloud","coin","flag","grass","building-small-a","building-small-b","building-small-c","building-small-d","pavement-fountain"].map(async n=>{
+  const g=await gltf.loadAsync("models/"+n+".glb"); g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); GL[n]=g.scene; }));
+function place(n,x,y,z,s,ry=0,parent=scene){ const m=GL[n].clone(true); m.position.set(x,y,z); m.scale.setScalar(s); m.rotation.y=ry; parent.add(m); return m; }
+function tree(x,z,s){ if(rnd()<.35){ place("trees-decoration-forest",x,0,z,.42*s,rnd()*6); obstacles.push({x,z,r:1.7*s}); } else { place("trees-grass-trees-tall",x,0,z,4.2*s,rnd()*6); obstacles.push({x,z,r:1.4*s}); } }
 function rock(x,z,s){ const r=add(new THREE.DodecahedronGeometry(s,0),0xb8b2a6,x,s*.5,z); r.rotation.set(rnd()*3,rnd()*3,0); obstacles.push({x,z,r:s*.9}); }
 const crates=[];
 function crate(x,z){ const m=add(B(1.3,1.3,1.3),0xd9a35a,x,.65,z); m.rotation.y=rnd()*3; crates.push({m,vx:0,vz:0,vy:0,vr:0}); }
@@ -214,14 +229,10 @@ function crate(x,z){ const m=add(B(1.3,1.3,1.3),0xd9a35a,x,.65,z); m.rotation.y=
 /* ---------- auto ---------- */
 const car=new THREE.Group(); scene.add(car); car.position.set(0,0,9);
 const body=new THREE.Group(); car.add(body);
-add(B(2.1,.75,3.4),0xff5a36,0,.85,0,body);
-add(B(1.7,.7,1.6),0xfffaf0,0,1.55,.25,body);
-add(B(1.5,.5,.06),0x2b3a55,0,1.6,-.57,body,{roughness:.3});
-add(B(2.15,.25,.4),0x2b2935,0,.6,-1.6,body); add(B(2.15,.25,.4),0x2b2935,0,.6,1.6,body);
-[-.7,.7].forEach(hx=>add(B(.4,.25,.08),0xfff2b0,hx,.95,-1.72,body,{emissive:0xffe58a,emissiveIntensity:.9}));
-[-.7,.7].forEach(hx=>add(B(.4,.2,.08),0xff2a2a,hx,.95,1.72,body,{emissive:0xff0000,emissiveIntensity:.5}));
-const wheels=[]; const wg=new THREE.CylinderGeometry(.48,.48,.42,14); wg.rotateZ(Math.PI/2);
-[[-1.1,-1.1,1],[1.1,-1.1,1],[-1.1,1.15,0],[1.1,1.15,0]].forEach(([wx,wz,front])=>{ const piv=new THREE.Group(); piv.position.set(wx,.48,wz); car.add(piv); const w=add(wg,0x23222b,0,0,0,piv); add(new THREE.CylinderGeometry(.2,.2,.44,8).rotateZ(Math.PI/2),0xe9e4da,0,0,0,piv); wheels.push({piv,w,front}); });
+const truck=place("vehicle-truck-red",0,0,0,1.55,0,body);
+const wheels=[]; let frontZ=0;
+truck.traverse(o=>{ if(/^wheel/.test(o.name)){ o.rotation.order="YXZ"; const front=/front/.test(o.name); wheels.push({w:o,front}); if(front) frontZ=o.position.z; } });
+if(frontZ>0) truck.rotation.y=Math.PI; // voorkant naar -z, zoals de besturing
 
 /* stofwolkjes */
 const puffs=[]; const pg=new THREE.IcosahedronGeometry(.35,0);
@@ -242,6 +253,18 @@ const clear=(x,z,r)=>zones.every(o=>Math.hypot(o.x-x,o.z-z)>r) && Math.hypot(x,z
 for(let i=0;i<70;i++){ const a=rnd()*Math.PI*2, r=14+rnd()*42, x=Math.cos(a)*r, z=Math.sin(a)*r; if(clear(x,z,10)) tree(x,z,.8+rnd()*.7); }
 for(let i=0;i<22;i++){ const a=rnd()*Math.PI*2, r=12+rnd()*44, x=Math.cos(a)*r, z=Math.sin(a)*r; if(clear(x,z,8)) rock(x,z,.5+rnd()*.9); }
 [[7,1],[8.4,1.2],[7.6,2.6],[-8,2],[-9.3,1.4],[-8.6,3.4],[2.5,-17],[-2.5,-17],[0,-15.5]].forEach(([x,z])=>crate(x,z));
+// mijn website als gebouw
+place("building-small-c",-41,0,-13,9,Math.PI/2.6); obstacles.push({x:-41,z:-13,r:4.8}); zone("site",-32,-7); label("Mijn website",-41,17.5,-13);
+place("building-small-a",-46,0,1,7,Math.PI/2); obstacles.push({x:-46,z:1,r:3.6});
+place("building-small-d",-44,0,-27,7,Math.PI/3); obstacles.push({x:-44,z:-27,r:3.6});
+place("building-small-b",44,0,-14,7,-Math.PI/2.4); obstacles.push({x:44,z:-14,r:3.6});
+place("pavement-fountain",0,.02,22,7); obstacles.push({x:0,z:22,r:2.6});
+zones.forEach(zn=>{ if(zn.id!=="site") place("flag",zn.x+3.4,0,zn.z-2.2,3.2,rnd()*6); });
+for(let i=0;i<90;i++){ const a=rnd()*Math.PI*2, r=6+rnd()*50, x=Math.cos(a)*r, z=Math.sin(a)*r; if(clear(x,z,5)) place("grass",x,0,z,2.6+rnd()*1.5,rnd()*6); }
+const clouds=[]; for(let i=0;i<12;i++){ const a=rnd()*Math.PI*2, r=66+rnd()*45; clouds.push(place("cloud",Math.cos(a)*r,5+rnd()*9,Math.sin(a)*r,9+rnd()*7,rnd()*6)); }
+clouds.forEach(c=>c.traverse(o=>{ if(o.isMesh) o.castShadow=false; }));
+const coins=[]; for(let i=0;i<40&&coins.length<15;i++){ const a=rnd()*Math.PI*2, r=8+rnd()*46, x=Math.cos(a)*r, z=Math.sin(a)*r; if(clear(x,z,6)&&obstacles.every(o=>Math.hypot(o.x-x,o.z-z)>o.r+2)) coins.push(place("coin",x,1.2,z,3.2)); }
+const coinHud=document.getElementById("coins"); let got=0; coinHud.textContent=`munten 0 / ${coins.length}`;
 document.getElementById("loader").classList.add("gone");
 
 /* ---------- besturing ---------- */
@@ -258,7 +281,11 @@ document.querySelectorAll("#touch button").forEach(b=>{ const k=b.dataset.k;
   ["pointerup","pointercancel","lostpointercapture"].forEach(ev=>b.addEventListener(ev,()=>{ K[k]=0; b.classList.remove("on"); })); });
 
 const panelBg=document.getElementById("panelBg"), panel=document.getElementById("panel"), prompt=document.getElementById("prompt"), promptBtn=document.getElementById("promptBtn");
-function openPanel(id){ panelOpen=true; Object.keys(K).forEach(k=>K[k]=0); panel.innerHTML=`<button class="x" aria-label="Sluiten" type="button">&times;</button>`+INFO[id].html; panelBg.classList.add("open"); panel.querySelector(".x").onclick=closePanel; panel.querySelector(".x").focus(); }
+function openPanel(id){ if(id==="site") return openSite(); panelOpen=true; Object.keys(K).forEach(k=>K[k]=0); panel.innerHTML=`<button class="x" aria-label="Sluiten" type="button">&times;</button>`+INFO[id].html; panelBg.classList.add("open"); panel.querySelector(".x").onclick=closePanel; panel.querySelector(".x").focus(); }
+const siteBg=document.getElementById("siteBg"), siteFrame=document.getElementById("siteFrame");
+function openSite(){ panelOpen=true; Object.keys(K).forEach(k=>K[k]=0); if(!siteFrame.src) siteFrame.src="site.html"; siteBg.classList.add("open"); document.getElementById("siteClose").focus(); }
+document.getElementById("siteClose").onclick=()=>{ siteBg.classList.remove("open"); panelOpen=false; renderer.domElement.focus(); };
+addEventListener("keydown",e=>{ if(e.key==="Escape"&&siteBg.classList.contains("open")) document.getElementById("siteClose").click(); });
 function closePanel(){ panelOpen=false; panelBg.classList.remove("open"); renderer.domElement.focus(); }
 panelBg.addEventListener("click",e=>{ if(e.target===panelBg) closePanel(); });
 promptBtn.addEventListener("click",()=>active&&openPanel(active.id));
@@ -284,7 +311,7 @@ function step(){
   steerVis+=(steer-steerVis)*Math.min(1,dt*8);
   body.rotation.z=-steerVis*Math.min(1,Math.abs(speed)/12)*.08; body.rotation.x=(K.up?-.025:K.down?.03:0)*Math.min(1,Math.abs(speed)/5);
   body.position.y=Math.sin(t*20)*.015*Math.min(1,Math.abs(speed)/10);
-  wheels.forEach(w=>{ w.w.rotation.x-=speed*dt/.48; if(w.front) w.piv.rotation.y=steerVis*.45; });
+  wheels.forEach(w=>{ w.w.rotation.x+=(frontZ>0?1:-1)*speed*dt/.35; if(w.front) w.w.rotation.y=steerVis*.45*(frontZ>0?-1:1); });
   if(Math.abs(speed)>7 && Math.random()<.5){ puff(car.position.x-dx*1.8+(Math.random()-.5),car.position.z-dz*1.8+(Math.random()-.5)); }
   puffs.forEach(p=>{ if(p.life>0){ p.life-=dt*1.6; p.m.position.y+=dt*.8; p.m.scale.multiplyScalar(1+dt*.9); p.m.material.opacity=Math.max(0,p.life*.7); if(p.life<=0) p.m.visible=false; } });
   // kratten
@@ -297,6 +324,9 @@ function step(){
   // zones
   let near=null; for(const zn of zones){ const d=Math.hypot(zn.x-car.position.x,zn.z-car.position.z); zn.ring.material.opacity=.55+Math.sin(t*3+zn.x)*.3; zn.ring.scale.setScalar(d<4.2?1.08:1); if(d<4.2) near=zn; }
   if(near!==active){ active=near; if(active){ promptBtn.innerHTML=`${INFO[active.id].label} bekijken <kbd>E</kbd>`; prompt.classList.add("on"); } else prompt.classList.remove("on"); }
+  coins.forEach(c=>{ if(!c.visible) return; c.rotation.y+=dt*2.5; c.position.y=1.2+Math.sin(t*3+c.position.x)*.25;
+    if(Math.hypot(c.position.x-car.position.x,c.position.z-car.position.z)<2.2){ c.visible=false; got++; coinHud.textContent=got===coins.length?`alle ${got} munten gevonden!`:`munten ${got} / ${coins.length}`; coinHud.classList.remove("pop"); void coinHud.offsetWidth; coinHud.classList.add("pop"); } });
+  clouds.forEach((c,i)=>{ c.position.x+=dt*(.6+i%3*.3); if(c.position.x>110) c.position.x=-110; if(Math.hypot(c.position.x,c.position.z)<64) c.position.x+=dt*25; });
   head.rotation.y=Math.sin(t*.8)*.35; head.position.y=4.4+Math.sin(t*2)*.08;
   // camera
   const off=portrait()?tmp.set(0,30,24):tmp.set(0,19,17);

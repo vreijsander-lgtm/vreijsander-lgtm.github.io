@@ -1,0 +1,2 @@
+3D-modellen in deze map komen van Kenney (www.kenney.nl), licentie CC0.
+Uit de Starter Kits Racing, 3D Platformer en City Builder; in Blender aangepast.
