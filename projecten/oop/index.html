@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OOP - Staem</title>
+<style>
+  html,body{margin:0;height:100%;background:#0c0c0c}
+  body{display:flex;flex-direction:column;font:15px/1.4 Consolas,"Cascadia Mono","Courier New",monospace;color:#cccccc}
+  .bar{background:#1f1f1f;color:#ddd;padding:6px 12px;font:13px system-ui,sans-serif;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .bar span{color:#999}
+  #term{flex:1;overflow-y:auto;padding:10px 12px;white-space:pre-wrap;word-break:break-word;cursor:text}
+  #line{display:inline}
+  #in{background:transparent;border:0;outline:0;color:inherit;font:inherit;padding:0;width:60%;caret-color:#ccc}
+</style>
+</head>
+<body>
+<div class="bar">OOP.exe <span>webversie van mijn C#-consoleapp &middot; testaccounts: erwinemail@gmail.com / 1234 en sanderBoss@gmail.com / 4321</span></div>
+<div id="term"><span id="out"></span><span id="line"><input id="in" autocomplete="off" spellcheck="false" aria-label="invoer"></span></div>
+<script>
+// Program.cs, klant.cs, medewerker.cs en mens.cs nagebouwd in JavaScript.
+// Console.ReadLine() wacht hier op Enter in het invoerveld.
+const out = document.getElementById("out"), inp = document.getElementById("in"), term = document.getElementById("term");
+const WriteLine = (s = "") => { out.textContent += s + "\n"; term.scrollTop = term.scrollHeight; };
+let waiting = null;
+const ReadLine = () => new Promise(res => { waiting = res; inp.focus(); });
+inp.addEventListener("keydown", e => {
+  if (e.key !== "Enter" || !waiting) return;
+  const v = inp.value; inp.value = "";
+  out.textContent += v + "\n";
+  const r = waiting; waiting = null; r(v);
+});
+term.addEventListener("click", () => inp.focus());
+
+const UserType = ["Klant", "Medewerker", "GameDev"];
+class mens {
+  constructor(email, wachtwoord) { this.name = null; this.Phone_number = 0; this.wachtwoord = wachtwoord; this.email = email; this.usertype = 0; }
+}
+class klant extends mens {
+  constructor(username, klant_id, password, email, money = 0) {
+    super(password, email);
+    this.username = username; this.klant_id = klant_id; this.wachtwoord = password; this.email = email;
+    this.Games_owned = []; this.amount_money = money;
+  }
+}
+class medewerker extends mens {
+  constructor(medewerker_id, medewerker_bank_code, password, email) {
+    super(password, email);
+    this.medewerker_id = medewerker_id; this.medewerker_bank_code = medewerker_bank_code; this.wachtwoord = password; this.email = email;
+  }
+  async ban_user(mensLijst, BannedList) {
+    WriteLine("Who do you wanna ban?");
+    let count = 1;
+    for (const human of mensLijst) {
+      let newnumber = String(human.Phone_number);
+      if (human.Phone_number == 0) newnumber = "no phone number";
+      WriteLine(`${count}) Email: ${human.email} Phone number: ${newnumber}\n Type: ${UserType[human.usertype]} Password: ${human.wachtwoord}`);
+      count += 1;
+    }
+    WriteLine("Please type your victims email:");
+    const DeadPerson = await ReadLine();
+    const user = mensLijst.find(h => h.email == DeadPerson);
+    if (user != null) {
+      mensLijst.splice(mensLijst.indexOf(user), 1);
+      mensLijst.push(user);
+      WriteLine(`${user.email} Has been banned`);
+    } else {
+      WriteLine(`${DeadPerson} not found`);
+    }
+  }
+}
+
+const MensLijst = [], BannedList = [];
+
+async function Start() {
+  WriteLine("Welcome to Staem!");
+  const Erwin = new klant("ErwinGamet", 1, "1234", "erwinemail@gmail.com", 1);
+  const Sander = new medewerker(1, 13445, "4321", "sanderBoss@gmail.com");
+  Erwin.usertype = 0; Sander.usertype = 1;
+  MensLijst.push(Sander); MensLijst.push(Erwin);
+  while (true) {
+    WriteLine("Log in? or create account? (C/L)");
+    const option_login = await ReadLine();
+    if (["Login", "L", "l", "Log in"].includes(option_login)) {
+      WriteLine("Email:");
+      const TypedEmail = await ReadLine();
+      WriteLine("Password:");
+      const TypedPassword = await ReadLine();
+      let found = false;
+      for (const human of MensLijst) {
+        if (human.email == TypedEmail && human.wachtwoord == TypedPassword) {
+          WriteLine("Login successfully!");
+          if (human.usertype == 1) {
+            WriteLine("You are a Admin");
+            WriteLine("What do you wanna do");
+            WriteLine("1) Ban user");
+            WriteLine("2) Unban user");
+            WriteLine("3) Delete game");
+            WriteLine("4) Add game to user");
+            WriteLine("5) Remove game from user");
+            const Awnser = await ReadLine();
+            if (Awnser == "1") await human.ban_user(MensLijst, BannedList);
+          } else if (human.usertype == 0) {
+            WriteLine("You are a Custommer");
+          } else if (human.usertype == 2) {
+            WriteLine("You are a Game dev");
+          } else {
+            WriteLine("Bro tf you doin");
+          }
+          found = true;
+          break;
+        }
+      }
+      if (!found) {
+        WriteLine("Wrong email/Password");
+        WriteLine("System.Collections.Generic.List`1[OOP.Models.mens]");
+      }
+    } else if (["Create", "C", "c", "Create account", "create account", "Create Account"].includes(option_login)) {
+      await Create_account();
+    } else {
+      WriteLine("Wrong input try again!");
+    }
+  }
+}
+
+async function Create_account() {
+  WriteLine("Name:");
+  const TypedName = await ReadLine();
+  WriteLine("Username:");
+  const TypedUsername = await ReadLine();
+  WriteLine("Email:");
+  const TypedEmail = await ReadLine();
+  WriteLine("Password:");
+  const TypedPassword = await ReadLine();
+  MensLijst.push(new klant(TypedUsername, 1, TypedPassword, TypedEmail));
+  WriteLine("Succesfully created a account!");
+}
+
+Start();
+</script>
+</body>
+</html>

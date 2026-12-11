@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>All</title>
+<link rel="stylesheet" href="css.css">
+<style>
+  /* alleen voor de admin-pagina, de rest is mijn eigen css.css */
+  .admin{max-width:560px;margin:30px auto;background:#fff;padding:20px 24px;border-radius:8px;font-family:system-ui,sans-serif}
+  .admin h2{margin-top:0}
+  .admin label{display:block;margin:12px 0 4px;font-weight:600}
+  .admin input,.admin textarea{width:100%;padding:6px 8px;font:inherit}
+  .admin textarea{height:90px}
+  .admin button{margin-top:12px;padding:6px 14px;cursor:pointer}
+  .admin table{width:100%;border-collapse:collapse;margin-top:24px}
+  .admin td{border-top:1px solid #ddd;padding:6px 4px}
+  .admin td:last-child{text-align:right}
+  .note{font:13px system-ui,sans-serif;color:#333;text-align:center;margin-top:40px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<p class="note">Webversie van mijn Django-opdracht. De database is hier je eigen browser (localStorage).</p>
+<script>
+// Zelfde pagina's als in Django: /pokemons, /pokemons/detail/<id>, /admin
+const KEY = "frameworks-pokemons";
+const START = ["bulbasaur", "charmander", "squirtle", "pikachu"];
+let db = JSON.parse(localStorage.getItem(KEY) || "null");
+const save = () => localStorage.setItem(KEY, JSON.stringify(db));
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const app = document.getElementById("app");
+
+async function describe(name) {
+  const x = await (await fetch(`https://pokeapi.co/api/v2/pokemon-species/${name}`)).json();
+  const d = x.flavor_text_entries.find(e => e.language.name === "en");
+  return d ? d.flavor_text.replace(/\n/g, " ").replace(/\f/g, " ") : "";
+}
+
+async function init() {
+  if (!db) {
+    db = {next: 1, rows: []};
+    for (const n of START) {
+      let description = "";
+      try { description = await describe(n); } catch (e) {}
+      db.rows.push({id: db.next++, name: n, description});
+    }
+    save();
+  }
+  window.addEventListener("hashchange", route);
+  route();
+}
+
+function route() {
+  const h = location.hash.replace(/^#\/?/, "");
+  document.body.className = "";
+  if (h.startsWith("detail/")) return detail(+h.split("/")[1]);
+  if (h === "admin") return admin();
+  index();
+}
+
+function index() {
+  document.title = "All";
+  app.innerHTML = `
+<h5><a href="#admin">Admin</a></h5>
+<center>
+<h1><div id="headers">Pokedex</div></h1>
+<ul>
+  ${db.rows.map(x => `<div class="names_div"><a href="#detail/${x.id}" style="text-decoration: none; color: white;">${esc(x.name)}</a></div><br>`).join("")}
+</ul>
+</center>`;
+}
+
+function detail(id) {
+  const p = db.rows.find(r => r.id === id);
+  if (!p) return index();
+  document.title = p.name;
+  app.innerHTML = `
+<center>
+<h1 class="all_details"> ${esc(p.name)}</h1>
+<h2 class="all_details"> ${esc(p.description)} </h2><br><br><br><br><br>
+<img class="all_details" id="image_of_pokemon" alt="Pokemon"><br><br><br><br><br><br>
+Back to <a href="#">all pokemons</a>
+</center>`;
+  fetch(`https://pokeapi.co/api/v2/pokemon/${p.name}`)
+    .then(r => r.json())
+    .then(data => { document.getElementById("image_of_pokemon").src = data.sprites.front_default; });
+}
+
+function admin() {
+  document.title = "Admin";
+  app.innerHTML = `
+<div class="admin">
+  <h2>Add pokemon</h2>
+  <form id="addForm">
+    <label for="id_name">Name:</label><input id="id_name" required maxlength="200" autocomplete="off">
+    <label for="id_description">Description:</label><textarea id="id_description" required maxlength="300"></textarea>
+    <button type="submit">Save</button>
+  </form>
+  <table>${db.rows.map(r => `<tr><td>${esc(r.name)}</td><td><button data-del="${r.id}" type="button">Delete</button></td></tr>`).join("")}</table>
+  <p><a href="#">&larr; Back to all pokemons</a></p>
+</div>`;
+  document.getElementById("addForm").onsubmit = e => {
+    e.preventDefault();
+    db.rows.push({id: db.next++, name: id_name.value.toLowerCase().trim(), description: id_description.value.slice(0, 300)});
+    save(); admin();
+  };
+  app.querySelectorAll("[data-del]").forEach(b => b.onclick = () => { db.rows = db.rows.filter(r => r.id !== +b.dataset.del); save(); admin(); });
+  pokemonAutocomplete();
+}
+
+// mijn pokemon.js uit het Django-project (autocomplete + beschrijving invullen)
+async function pokemonAutocomplete() {
+  const nameInput = document.getElementById("id_name");
+  const description_in = document.getElementById("id_description");
+  const datalist = document.createElement("datalist");
+  datalist.id = "pokemonlist";
+  app.appendChild(datalist);
+  nameInput.setAttribute("list", "pokemonlist");
+  let pokenames = [];
+  try {
+    const x = await (await fetch("https://pokeapi.co/api/v2/pokemon-species?limit=2000")).json();
+    pokenames = x.results.map(p => p.name);
+  } catch (error) { console.log(error); }
+  nameInput.addEventListener("input", function () {
+    const search = nameInput.value.toLowerCase();
+    datalist.innerHTML = "";
+    if (search.length < 2) return;
+    pokenames.filter(n => n.startsWith(search)).slice(0, 10).forEach(n => {
+      const option = document.createElement("option"); option.value = n; datalist.appendChild(option);
+    });
+  });
+  nameInput.addEventListener("change", async function () {
+    const input = nameInput.value.toLowerCase().trim();
+    if (!pokenames.includes(input)) return;
+    try { description_in.value = await describe(input); } catch (error) { console.log(error); }
+  });
+}
+
+init();
+</script>
+</body>
+</html>

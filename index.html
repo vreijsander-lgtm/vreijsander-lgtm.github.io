@@ -445,16 +445,16 @@ const GH = "https://github.com/vreijsander-lgtm/";
 const projects = [
   {cat:"games", yr:"2026", t:"Top-down game in Godot", s:"Mijn eerste game in Godot, gemaakt voor het gameproject op school.",
    d:["Schoolproject voor het Nova College","Top-down, geschreven in GDScript"], lang:"Godot, GDScript",
-   links:[["Code",GH+"gamedev"]]},
+   links:[["Speel hem hier","projecten/godot/"],["Code",GH+"gamedev"]]},
   {cat:"games", yr:"2026", t:"The Binding of Sander", s:"Een mod voor The Binding of Isaac. Staat op de Steam Workshop.",
    d:["Schoolproject, geschreven in Lua","Gepubliceerd op de Steam Workshop"], lang:"Lua",
    links:[["Code",GH+"The-Binding-of-Sander"],["Steam Workshop","https://steamcommunity.com/sharedfiles/filedetails/?id=3809569886"]]},
   {cat:"web", yr:"2025-2026", t:"Pokémon Battle Simulator", s:"Een website waarop je Pokémon kunt bevechten en vangen.",
    d:["Schoolproject voor het Nova College","De data staat in JSON, de backend is PHP"], lang:"HTML, CSS, JavaScript, PHP", links:[]},
   {cat:"web", yr:"2026", t:"Zelda Compendium", s:"Een app waarin je het Zelda-compendium kunt doorbladeren.",
-   d:["Mijn eerste mobiele app","Geschreven in Java"], lang:"Java", links:[["Code",GH+"Phone-App"]]},
-  {cat:"school", yr:"2026", t:"Frameworks", s:"Opdrachten voor het vak Frameworks.", d:["Python"], lang:"Python", links:[["Code",GH+"Frameworks"]]},
-  {cat:"school", yr:"2026", t:"OOP", s:"Klassen, overerving en interfaces. Opdrachten voor school.", d:["C#"], lang:"C#", links:[["Code",GH+"OOP"]]},
+   d:["Mijn eerste mobiele app","Geschreven in Java"], lang:"Java", links:[["Open de app","projecten/zelda/"],["Code",GH+"Phone-App"]]},
+  {cat:"school", yr:"2026", t:"Frameworks", s:"Opdrachten voor het vak Frameworks.", d:["Python"], lang:"Python", links:[["Open de website","projecten/frameworks/"],["Code",GH+"Frameworks"]]},
+  {cat:"school", yr:"2026", t:"OOP", s:"Klassen, overerving en interfaces. Opdrachten voor school.", d:["C#"], lang:"C#", links:[["Start het programma","projecten/oop/"],["Code",GH+"OOP"]]},
 ];
 const cats = [["alles","alles"],["games","games"],["web","websites en apps"],["school","schoolopdrachten"]];
 $("#filters").innerHTML = cats.map(([k,l],i)=>`<button class="filter${i?"":" on"}" data-c="${k}" type="button">${l}</button>`).join("");

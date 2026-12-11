@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zelda compendium</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:#222;font-family:Roboto,system-ui,sans-serif;display:grid;place-items:center}
+  .phone{position:relative;width:min(412px,100vw);height:min(860px,100vh);background:#000 url(background_portrait.jpg) center/cover;overflow:hidden}
+  @media (min-width:500px){.phone{border:12px solid #111;border-radius:36px;box-shadow:0 20px 60px rgba(0,0,0,.6);height:min(860px,calc(100vh - 40px))}}
+  .screen{position:absolute;inset:0;overflow-y:auto;padding:80px 80px}
+  .screen::-webkit-scrollbar{display:none}
+  #list img{display:block;width:100%;padding-bottom:10px;cursor:pointer}
+  #detail{display:none;color:#fff;padding:40px 28px}
+  #detail img{display:block;width:277px;height:273px;object-fit:cover;margin:20px 0 30px 36px}
+  #detail .name{margin-left:136px;font-size:15px;text-transform:capitalize}
+  #detail .find{margin:24px 0 40px 136px;white-space:pre-line;font-size:14px}
+  #detail .desc{font-size:14px;line-height:1.4}
+  .back{position:absolute;top:14px;left:14px;z-index:2;background:rgba(0,0,0,.55);color:#fff;border:0;border-radius:20px;padding:8px 14px;font:14px inherit;cursor:pointer;display:none}
+  .toast{position:absolute;left:50%;bottom:40px;transform:translateX(-50%);background:#333;color:#fff;padding:10px 16px;border-radius:20px;font-size:14px;display:none}
+</style>
+</head>
+<body>
+<div class="phone">
+  <button class="back" id="back" type="button">&larr; terug</button>
+  <div class="screen" id="list"></div>
+  <div class="screen" id="detail">
+    <img id="dImg" alt="">
+    <div class="name" id="dName"></div>
+    <div class="find" id="dFind"></div>
+    <div class="desc" id="dDesc"></div>
+  </div>
+  <div class="toast" id="toast"></div>
+</div>
+<script>
+// Webversie van mijn Android-app (MainActivity + detail_activity), zelfde API.
+const API = "https://api.hyrule-compendium.com/v3/compendium/";
+const $ = id => document.getElementById(id);
+let listScroll = 0;
+
+fetch(API).then(r => r.json()).then(json => {
+  const list = $("list");
+  for (const item of json.data) {
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.src = item.image;
+    img.alt = item.name;
+    img.onclick = () => openEntry(item.id);
+    list.appendChild(img);
+  }
+}).catch(e => { $("toast").textContent = e.message; $("toast").style.display = "block"; });
+
+function openEntry(id) {
+  listScroll = $("list").scrollTop;
+  $("dImg").removeAttribute("src"); $("dName").textContent = ""; $("dFind").textContent = ""; $("dDesc").textContent = "";
+  $("list").style.display = "none"; $("detail").style.display = "block"; $("back").style.display = "block";
+  $("detail").scrollTop = 0;
+  fetch(API + "entry/" + id).then(r => r.json()).then(({data}) => {
+    $("dName").textContent = data.name;
+    $("dDesc").textContent = data.description;
+    $("dImg").src = data.image;
+    const loc = data.common_locations;
+    $("dFind").textContent = loc && loc.length ? loc.join("\n") : "No common locations";
+  });
+}
+$("back").onclick = () => {
+  $("detail").style.display = "none"; $("back").style.display = "none"; $("list").style.display = "block";
+  $("list").scrollTop = listScroll;
+};
+</script>
+</body>
+</html>
