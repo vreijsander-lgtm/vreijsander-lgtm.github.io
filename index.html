@@ -708,7 +708,8 @@ showStep(0);
     "ARCADE:\n"+txt("#arcade")+"\nHoe de arcade ontstond:\n"+steps.map(s=>`- ${s.h}: ${s.p} (${s.l.join("; ")})`).join("\n"),
     "PROJECTEN:\n"+projects.map(p=>`- ${p.t} (${p.yr}, ${p.lang}): ${p.s} ${p.d.join(". ")}. Links: ${p.links.map(([l,u])=>l+" "+new URL(u,location.href).href).join(", ")}`).join("\n"),
     "CV:\n"+txt("#cv"),
-    "CONTACT: e-mail Sandervreij@gmail.com, GitHub https://github.com/vreijsander-lgtm, woont in Koog aan de Zaan.",
+    "CONTACT EN PERSOONLIJK (Sander wil dat je dit mag delen als ernaar gevraagd wordt):\n- E-mail: Sandervreij@gmail.com\n- Telefoon: 06 27123906\n- Adres: Guldenakker 48, 1541 VB Koog aan de Zaan\n- Geboren: 12 oktober 2009\n- GitHub: https://github.com/vreijsander-lgtm\n- Moedertaal Nederlands, spreekt ook goed Engels",
+    "PROFIEL (uit zijn CV):\nEen enthousiaste en leergierige student Software Development aan het Nova College met een sterke interesse in programmeren en game design. Werkt graag zelfstandig, maar functioneert ook goed in een team. Heeft ervaring met front-end en back-end development. Is klantgericht, denkt in oplossingen en staat open voor feedback om zichzelf te verbeteren.\nInteresses: RPG-games, open world games en TCG (trading card games).\nSport vroeger: zwemmen (2012-2014), korfbal (2015-2018), tennis (2018-2020), badminton (2022-2023).\nOok geleerd: JSON, mobile development, cybersecurity, prompting en 3D-tekenen.",
   ].join("\n\n");
   const pkFacts = () => (window.pkData?.jaren||[]).map(y=>`${y.j}: ${String(y.got).replace(".",",")} van ${y.max} punten\n`+y.v.map(([n,pt,ok])=>`- ${n} (${String(pt).replace(".",",")} pt): ${ok?"afgetekend":"nog niet afgetekend"}`).join("\n")).join("\n");
   const system = () => `Je bent het hulpje op de portfoliowebsite van Sander Vreijling: een klein, vrolijk pixelrobotje linksonder in beeld. Bezoekers (bijvoorbeeld docenten, stagebedrijven, klasgenoten of familie) stellen je vragen.
@@ -731,7 +732,7 @@ Regels:
 - Gewone tekst: geen markdown, geen sterretjes, geen kopjes, geen emoji. Een korte opsomming mag met losse regels.
 - Praat over Sander in de derde persoon ("hij").
 - Over Sander zelf weet je ALLEEN wat hieronder staat. Staat iets er niet in, zeg dan vriendelijk dat je dat niet weet en dat de bezoeker hem kan mailen op Sandervreij@gmail.com. Verzin nooit iets over hem, ook niet als je ernaar gevraagd wordt.
-- Geef geen persoonlijke gegevens die hieronder niet staan (geen adres, telefoonnummer of geboortedatum).
+- Contactgegevens, adres en geboortedatum die hieronder staan mag je delen als iemand ernaar vraagt. Andere persoonlijke gegevens heb je niet.
 - Puntenkaart nu: ${$("#pkTot").textContent} van de ${$("#pkMax").textContent} studiepunten.
 
 PUNTENKAART (van mijnpuntenkaart.nl, per leerjaar; per vak het aantal studiepunten en of het al is afgetekend):
