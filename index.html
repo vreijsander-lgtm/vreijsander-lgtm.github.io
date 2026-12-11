@@ -204,13 +204,13 @@ const STEPS=[
 
 const INFO={
   help:{tag:"Start",label:"Hoe werkt het?",tabs:[
-    ["Besturing",`<dl><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>trappen en remmen (of pijltjes)</dd><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>sturen</dd><dt><kbd>Spatie</kbd></dt><dd>springen</dd><dt><kbd>E</kbd></dt><dd>menu openen bij een vlag</dd><dt><kbd>T</kbd></dt><dd>praat met Bob (het robotje linksonder). Hij kan je ook teleporteren.</dd><dt>Rechtermuisknop</dt><dd>ingedrukt houden en bewegen om rond te kijken (telefoon: veeg over het scherm)</dd><dt>Scrollwiel</dt><dd>in- en uitzoomen, <kbd>C</kbd> zet de camera terug</dd><dt><kbd>R</kbd></dt><dd>terug naar de laatste veilige plek</dd><dt><kbd>Esc</kbd></dt><dd>menu sluiten</dd></dl>
+    ["Besturing",`<dl><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>trappen en remmen (of pijltjes)</dd><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>sturen</dd><dt><kbd>Spatie</kbd></dt><dd>springen</dd><dt><kbd>E</kbd></dt><dd>menu openen bij een vlag</dd><dt><kbd>T</kbd></dt><dd>praat met Bob (het robotje linksonder). Hij kan je ook teleporteren.</dd><dt>Rechtermuisknop</dt><dd>ingedrukt houden en bewegen om rond te kijken (telefoon: veeg over het scherm)</dd><dt>Scrollwiel</dt><dd>in- en uitzoomen, <kbd>C</kbd> zet de camera terug</dd><dt><kbd>R</kbd></dt><dd>terug naar de laatste plek waar je stond</dd><dt><kbd>Esc</kbd></dt><dd>menu sluiten</dd></dl>
       <p>Op je telefoon gebruik je de knoppen onderin.</p>`],
     ["Wat is dit?",`<p>Dit is mijn portfolio, maar dan als een wereld van zwevende eilanden. Op elk eiland staat een vlag. Fiets erheen, ga op de witte ring staan en druk op <kbd>E</kbd>: dan krijg je een klein menu met alles over dat onderwerp.</p>
       <ul><li><b>West:</b> over mij, en verderop mijn CV</li><li><b>Oost:</b> de arcade (speelbaar!) en contact</li><li><b>Noord:</b> de projectentoren: spring steeds hoger, elk project staat op een eigen verdieping. Daarachter de puntenkaart.</li></ul>
-      <p>Val je van een eiland? Geen probleem, je komt terug op de laatste plek waar je stond.</p>`],
+      <p>Pas op: val je van een eiland, dan begin je weer helemaal bij de start. Bob kan je wel snel terug teleporteren.</p>`],
     ["Geheimen",`<p>Er liggen gouden munten verstopt. Sommige liggen op de weg, andere moet je met een sprong pakken.</p>
-      <ul><li>De gele springplank op dit eiland schiet je naar een eiland in de lucht.</li><li>Het platform aan de zuidkant vaart heen en weer.</li><li>Achter de puntenkaart moet je over een gat springen. Neem een aanloop!</li><li>Klim helemaal naar de top van de projectentoren. Val je, dan begin je op de laatste verdieping waar je stond.</li></ul>`],
+      <ul><li>De gele springplank op dit eiland schiet je naar een eiland in de lucht.</li><li>Het platform aan de zuidkant vaart heen en weer.</li><li>Achter de puntenkaart moet je over een gat springen. Neem een aanloop!</li><li>Klim helemaal naar de top van de projectentoren. Val je eraf, dan begin je weer bij de start!</li></ul>`],
     ["Gemaakt met",`<p>Deze wereld draait in je browser met <b>Three.js</b> (WebGL). De eilanden, de fiets en de plekken zijn in JavaScript opgebouwd. De bomen, wolken, munten en huisjes zijn modellen van <b>Kenney</b> (CC0), die ik in Blender heb aangepast.</p>
       <p>De puntenkaart wordt elke dag automatisch bijgewerkt door een GitHub Action.</p>${btns([["Code van deze site",GH+"vreijsander-lgtm.github.io"]])}`],
   ]},
@@ -301,6 +301,10 @@ const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 /* ---------- platforms: alles waar je op kunt staan ---------- */
 // een platform is een rechthoek (x0..x1, z0..z1). Hellingen gaan van y0 naar y1 langs de as.
 const plats=[], keep=[], obstacles=[];
+/* losse dingen die je omver kunt rijden: kratten, bomen, stenen, gras, vlaggen, paaltjes.
+   r = hoe breed, base = hoogte van het midden boven de grond, w = hoe licht (hoger = vliegt verder) */
+const props=[];
+function prop(m,r,base=0,w=1){ props.push({m,r,base,w,vx:0,vz:0,vy:0,vr:0,tx:0,tz:0,awake:false,home:[m.position.x,m.position.y-base,m.position.z],rot:[m.rotation.x,m.rotation.z]}); return m; }
 function topAt(p,x,z){ if(p.y0===p.y1) return p.y0; const t=p.axis==="x"?(x-p.x0)/(p.x1-p.x0):(z-p.z0)/(p.z1-p.z0); return p.y0+(p.y1-p.y0)*clamp(t,0,1); }
 function groundAt(x,z,y){ let best=-Infinity, bp=null; for(const p of plats){ if(x<p.x0||x>p.x1||z<p.z0||z>p.z1) continue; const h=topAt(p,x,z); if(h<=y+.75&&h>best){ best=h; bp=p; } } return [best,bp]; }
 
@@ -328,7 +332,7 @@ function road(x0,x1,z0,z1,y0,y1,axis){
   if(axis==="x"){ m.rotation.y=Math.PI/2; m.rotation.order="YXZ"; m.rotation.x=-ang; } else m.rotation.x=-ang;
   scene.add(m);
   // paaltjes (alleen voor de sier)
-  [[x0,z0,y0],[x1,z1,y1]].forEach(([px,pz,py])=>{ for(const s of[-1,1]){ const ox=axis==="x"?0:s*(across/2+.3), oz=axis==="x"?s*(across/2+.3):0; add(B(.35,1.1,.35),0xfffaf0,px+ox,py+.3,pz+oz); add(B(.4,.25,.4),0xff5a36,px+ox,py+.95,pz+oz); } });
+  [[x0,z0,y0],[x1,z1,y1]].forEach(([px,pz,py])=>{ for(const s of[-1,1]){ const ox=axis==="x"?0:s*(across/2+.3), oz=axis==="x"?s*(across/2+.3):0; const g=new THREE.Group(); g.position.set(px+ox,py,pz+oz); scene.add(g); add(B(.35,1.1,.35),0xfffaf0,0,.3,0,g); add(B(.4,.25,.4),0xff5a36,0,.95,0,g); prop(g,.35,0,1.4); } });
   keep.push({x:x0+(axis==="x"?-3:(x1-x0)/2),z:z0+(axis==="z"?-3:(z1-z0)/2)},{x:x1+(axis==="x"?3:-(x1-x0)/2),z:z1+(axis==="z"?3:-(z1-z0)/2)});
   return p;
 }
@@ -570,7 +574,7 @@ add(new THREE.CylinderGeometry(.5,.7,.4,10),0x1d1b24,0,.2,0,cup);
 add(new THREE.CylinderGeometry(.12,.12,.8,8),0xffd23f,0,.8,0,cup,{metalness:.6,roughness:.3});
 add(new THREE.CylinderGeometry(.75,.25,1,12),0xffd23f,0,1.6,0,cup,{metalness:.6,roughness:.3});
 ob(TOWER.x,TOP,TOWER.z-1.6,.9);
-place("flag",TOWER.x+2.4,TOP,TOWER.z-2.4,3.4);
+prop(place("flag",TOWER.x+2.4,TOP,TOWER.z-2.4,3.4),.5,0,1.2);
 label("Projecten",TOWER.x,6,TOWER.z+4.2);
 label("De top!",TOWER.x,TOP+4.4,TOWER.z-1.6);
 let topReached=false;
@@ -587,28 +591,28 @@ function drawPkBoard(g,w,h,got,max){ g.fillStyle="#1d1b24"; g.fillRect(0,0,w,h);
 pkReady.then(d=>{ if(!d) return; const c=pkBoard.tex.image; drawPkBoard(c.getContext("2d"),c.width,c.height,d.totaal,d.max); pkBoard.tex.needsUpdate=true; });
 zone("punten",0,3,-73); label("Puntenkaart",0,9.8,-80);
 // geheime eilanden
-place("flag",0,3,-99,4); place("flag",38,8,29,4); place("flag",4,0,51,3.4);
+prop(place("flag",0,3,-99,4),.5,0,1.2); prop(place("flag",38,8,29,4),.5,0,1.2); prop(place("flag",4,0,51,3.4),.5,0,1.2);
 signBoard(6,3,-68,3.4,1.4,(g,w,h)=>{ g.fillStyle="#ffd23f"; g.fillRect(0,0,w,h); g.fillStyle="#1d1b24"; g.textAlign="center"; g.font='800 52px "Bricolage Grotesque"'; g.fillText("SPRING! ↑",w/2,90); });
 // vlaggen bij elke plek
-zones.forEach(zn=>{ if(!PROJ.some(p=>p.id===zn.id)) place("flag",zn.x+3.4,zn.y,zn.z-2.4,3,rnd()*6); });
+zones.forEach(zn=>{ if(!PROJ.some(p=>p.id===zn.id)) prop(place("flag",zn.x+3.4,zn.y,zn.z-2.4,3,rnd()*6),.5,0,1.2); });
 
 // huisjes en bomen als decoratie
 place("building-small-c",-45,2,-7.5,4,0); ob(-45,2,-7.5,2.4);
 place("building-small-d",45,2,-7.5,4,0); ob(45,2,-7.5,2.4);
 const isles=[[S,0],[W,2],[E,2],[N,0],[CV,4],[CT,4],[PK_,3],[BON,3],[SKY,8],[SOU,0]];
-const free=(x,z,y,r)=>zones.every(o=>Math.hypot(o.x-x,o.z-z)>r+3.4) && obstacles.every(o=>Math.abs(o.y-y)>3||Math.hypot(o.x-x,o.z-z)>o.r+r) && keep.every(k=>Math.hypot(k.x-x,k.z-z)>r+3) && pads.every(p=>Math.hypot(p.x-x,p.z-z)>r+3);
+const free=(x,z,y,r)=>zones.every(o=>Math.hypot(o.x-x,o.z-z)>r+3.4) && obstacles.every(o=>Math.abs(o.y-y)>3||Math.hypot(o.x-x,o.z-z)>o.r+r) && keep.every(k=>Math.hypot(k.x-x,k.z-z)>r+3) && pads.every(p=>Math.hypot(p.x-x,p.z-z)>r+3) && props.every(o=>Math.abs(o.home[1]-y)>3||Math.hypot(o.home[0]-x,o.home[2]-z)>o.r+r);
 function scatter(p,y,trees,grass){
   for(let i=0;i<trees*4&&trees>0;i++){ const x=p.x0+2+rnd()*(p.x1-p.x0-4), z=p.z0+2+rnd()*(p.z1-p.z0-4);
     // laat het midden van wegen vrij
     if(Math.abs(x)<5 && p!==CV && p!==CT) continue;
     if(!free(x,z,y,3)) continue;
-    if(rnd()<.35){ place("trees-decoration-forest",x,y,z,.36,rnd()*6); ob(x,y,z,1.4); } else { place("trees-grass-trees-tall",x,y,z,3.6,rnd()*6); ob(x,y,z,1.2); }
+    if(rnd()<.35) prop(place("trees-decoration-forest",x,y,z,.36,rnd()*6),1.4,0,.55); else prop(place("trees-grass-trees-tall",x,y,z,3.6,rnd()*6),1.2,0,.65);
     trees--; }
-  for(let i=0;i<grass;i++){ const x=p.x0+1+rnd()*(p.x1-p.x0-2), z=p.z0+1+rnd()*(p.z1-p.z0-2); if(free(x,z,y,.5)) place("grass",x,y,z,2.2+rnd()*1.4,rnd()*6); }
+  for(let i=0;i<grass;i++){ const x=p.x0+1+rnd()*(p.x1-p.x0-2), z=p.z0+1+rnd()*(p.z1-p.z0-2); if(free(x,z,y,.5)) prop(place("grass",x,y,z,2.2+rnd()*1.4,rnd()*6),.5,0,1.5); }
 }
 scatter(S,0,5,12); scatter(W,2,4,8); scatter(E,2,4,8); scatter(N,0,6,14); scatter(CV,4,2,5); scatter(CT,4,2,5); scatter(PK_,3,2,6); scatter(BON,3,0,4); scatter(SKY,8,0,3); scatter(SOU,0,1,4);
 // stenen
-for(const [p,y] of isles){ for(let i=0;i<3;i++){ const x=p.x0+2+rnd()*(p.x1-p.x0-4), z=p.z0+2+rnd()*(p.z1-p.z0-4); if(Math.abs(x)<5||!free(x,z,y,1.5)) continue; const s=.4+rnd()*.6; const r=add(new THREE.DodecahedronGeometry(s,0),0xb8b2a6,x,y+s*.5,z); r.rotation.set(rnd()*3,rnd()*3,0); ob(x,y,z,s*.9); } }
+for(const [p,y] of isles){ for(let i=0;i<3;i++){ const x=p.x0+2+rnd()*(p.x1-p.x0-4), z=p.z0+2+rnd()*(p.z1-p.z0-4); if(Math.abs(x)<5||!free(x,z,y,1.5)) continue; const s=.4+rnd()*.6; const r=add(new THREE.DodecahedronGeometry(s,0),0xb8b2a6,x,y+s*.5,z); r.rotation.set(rnd()*3,rnd()*3,0); prop(r,s*.9,s*.5,.8); } }
 
 // wolken onder en rond de eilanden
 const clouds=[];
@@ -616,8 +620,7 @@ for(let i=0;i<22;i++){ const below=i<14, side=rnd()<.5?-1:1, x=below?-120+rnd()*
   const c=place("cloud",x,y,z,below?9+rnd()*7:8+rnd()*6,rnd()*6); c.traverse(o=>{ if(o.isMesh) o.castShadow=false; }); clouds.push(c); }
 
 // kratten om omver te rijden
-const crates=[];
-function crate(x,y,z){ const m=add(B(1.2,1.2,1.2),0xd9a35a,x,y+.6,z); m.rotation.y=rnd()*3; crates.push({m,vx:0,vz:0,vy:0,vr:0,home:[x,y,z]}); }
+function crate(x,y,z){ const m=add(B(1.2,1.2,1.2),0xd9a35a,x,y+.6,z); m.rotation.y=rnd()*3; prop(m,.6,.6,1); }
 [[5,9],[6.3,10.2],[5.6,8],[-4,9],[-5.2,10.4]].forEach(([x,z])=>crate(x,0,z));
 [[-14,-38],[-12.7,-38.6],[14,-38]].forEach(([x,z])=>crate(x,0,z));
 
@@ -747,7 +750,7 @@ Zo denk je na:
 - Geef een duidelijk, concreet antwoord. Combineer gerust informatie uit verschillende delen hieronder.
 - Je kunt bezoekers teleporteren naar een plek in de wereld. Onder je antwoord verschijnt dan vanzelf een knop "breng me erheen". Zeg dus gerust: "Ik kan je erheen brengen."
 - Plekken: het startpunt (uitleg en besturing), Over mij (west), de arcade (oost, speelbaar), de projectentoren (noord, je springt steeds hoger en elk project staat op een eigen verdieping), het CV (noordwest), contact (noordoost) en de puntenkaart (helemaal noord).
-- Besturing: WASD of pijltjes om te fietsen, spatie om te springen, E om het menu bij een vlag te openen, R om terug te gaan, T om met jou te praten. Er liggen ook munten en geheime eilanden.
+- Besturing: WASD of pijltjes om te fietsen, spatie om te springen, E om het menu bij een vlag te openen, R om terug te gaan, T om met jou te praten. Er liggen ook munten en geheime eilanden. Wie van een eiland valt, begint weer bij de start.
 - Algemene vragen (over programmeren, school, techniek) beantwoord je gewoon goed en correct, in eenvoudige woorden.
 
 Regels:
@@ -843,7 +846,8 @@ const START={x:0,y:0,z:7,h:0};
 let heading=0, speed=0, vx=0, vz=0, vy=0, grounded=true, coyote=0, onPlat=S, steerVis=0, active=null, t=0, crankA=0, squash=0, respawning=0;
 let safe={...START};
 bike.position.set(START.x,START.y,START.z);
-function respawn(){ if(respawning) return; respawning=.5; $("#fade").classList.add("on");
+function respawn(toStart){ if(respawning) return; respawning=.5; $("#fade").classList.add("on");
+  if(toStart){ safe={...START}; setTimeout(()=>toast("Gevallen! Terug naar de start."),300); }
   setTimeout(()=>{ bike.position.set(safe.x,safe.y+.1,safe.z); heading=safe.h; speed=vx=vz=vy=0; grounded=true; $("#fade").classList.remove("on"); },250); }
 
 const clock=new THREE.Clock(), camT=new THREE.Vector3(); let camY=0;
@@ -904,7 +908,7 @@ function step(){
     p.y=gh; vy=0; grounded=true; onPlat=gp; }
   else { p.y=ny; grounded=false; onPlat=null; }
   if(grounded && onPlat && onPlat.safe && !respawning){ const m=2.5; if(p.x>onPlat.x0+m&&p.x<onPlat.x1-m&&p.z>onPlat.z0+m&&p.z<onPlat.z1-m) safe={x:p.x,y:p.y,z:p.z,h:heading}; }
-  if(p.y<-22) respawn();
+  if(p.y<-22) respawn(true);   // gevallen: terug naar de start
   if(!topReached&&grounded&&p.y>TOP-.2){ topReached=true; toast("Helemaal boven! Goed geklommen."); for(let i=0;i<16;i++) puff(p.x+(Math.random()-.5)*5,p.y,p.z+(Math.random()-.5)*5,1.3); }
 
   // springplanken
@@ -935,15 +939,22 @@ function step(){
   // schaduw onder de fiets (ook als je springt)
   const [sh]=groundAt(p.x,p.z,p.y); shadowBlob.visible=isFinite(sh); if(isFinite(sh)){ shadowBlob.position.set(p.x,sh+.04,p.z); const s=clamp(1-(p.y-sh)/10,.3,1); shadowBlob.scale.setScalar(s); shadowBlob.material.opacity=.25*s; }
 
-  // kratten
-  for(const c of crates){ const m=c.m, ox=m.position.x-p.x, oz=m.position.z-p.z, d=Math.hypot(ox,oz);
-    if(d<1.9&&d>0&&Math.abs(m.position.y-.6-p.y)<1.5){ const push=Math.abs(speed)*.8+2; c.vx=ox/d*push+vx*.5; c.vz=oz/d*push+vz*.5; c.vy=3+Math.abs(speed)*.25; c.vr=(Math.random()-.5)*8; m.position.x+=ox/d*(1.9-d); m.position.z+=oz/d*(1.9-d); speed*=.85; }
+  // losse dingen omver rijden (alles werkt zoals de kratten)
+  for(const c of props){ const m=c.m, ox=m.position.x-p.x, oz=m.position.z-p.z, d=Math.hypot(ox,oz), hit=c.r+1;
+    if(d<hit&&d>0&&Math.abs(m.position.y-c.base-p.y)<1.6){
+      const push=(Math.abs(speed)*.8+2)*c.w; c.vx=ox/d*push+vx*.5*c.w; c.vz=oz/d*push+vz*.5*c.w; c.vy=(3+Math.abs(speed)*.25)*c.w; c.vr=(Math.random()-.5)*8;
+      c.tx=(Math.random()-.5)*6*c.w; c.tz=(Math.random()-.5)*6*c.w; m.position.x+=ox/d*(hit-d); m.position.z+=oz/d*(hit-d); speed*=c.w<.7?.75:.88; c.awake=true; }
+    if(!c.awake) continue;
     m.position.x+=c.vx*dt; m.position.z+=c.vz*dt; m.position.y+=c.vy*dt; c.vy-=24*dt;
-    const [ch]=groundAt(m.position.x,m.position.z,m.position.y-.6);
-    if(isFinite(ch)&&m.position.y<ch+.6){ m.position.y=ch+.6; c.vy=0; }
-    const f=isFinite(ch)&&m.position.y<=ch+.62?1-3*dt:1-.3*dt; c.vx*=f; c.vz*=f; m.rotation.y+=c.vr*dt; c.vr*=1-2*dt;
-    for(const o of obstacles){ if(Math.abs(o.y-m.position.y)>3) continue; const ax=m.position.x-o.x, az=m.position.z-o.z, dd=Math.hypot(ax,az); if(dd<o.r+.7&&dd>0){ m.position.x+=ax/dd*(o.r+.7-dd); m.position.z+=az/dd*(o.r+.7-dd); c.vx*=-.3; c.vz*=-.3; } }
-    if(m.position.y<-30){ m.position.set(c.home[0],c.home[1]+8,c.home[2]); c.vx=c.vz=c.vy=0; } }
+    const [ch]=groundAt(m.position.x,m.position.z,m.position.y-c.base), onG=isFinite(ch)&&m.position.y<=ch+c.base+.02;
+    if(isFinite(ch)&&m.position.y<ch+c.base){ m.position.y=ch+c.base; c.vy=c.vy<-6?-c.vy*.3:0; }
+    const f=onG?1-3*dt:1-.3*dt; c.vx*=f; c.vz*=f; m.rotation.y+=c.vr*dt; c.vr*=1-2*dt;
+    // in de lucht buitelen, op de grond weer rechtop komen
+    if(onG){ m.rotation.x+=(c.rot[0]-m.rotation.x)*Math.min(1,dt*3); m.rotation.z+=(c.rot[1]-m.rotation.z)*Math.min(1,dt*3); c.tx*=1-4*dt; c.tz*=1-4*dt; }
+    else { m.rotation.x+=c.tx*dt; m.rotation.z+=c.tz*dt; }
+    for(const o of obstacles){ if(Math.abs(o.y-m.position.y)>3) continue; const ax=m.position.x-o.x, az=m.position.z-o.z, dd=Math.hypot(ax,az), mn=o.r+c.r; if(dd<mn&&dd>0){ m.position.x+=ax/dd*(mn-dd); m.position.z+=az/dd*(mn-dd); c.vx*=-.3; c.vz*=-.3; } }
+    if(m.position.y<-30){ m.position.set(c.home[0],c.home[1]+c.base+8,c.home[2]); m.rotation.x=c.rot[0]; m.rotation.z=c.rot[1]; c.vx=c.vz=c.vy=0; }
+    if(onG&&Math.abs(c.vx)+Math.abs(c.vz)+Math.abs(c.vy)<.05&&Math.abs(m.rotation.x-c.rot[0])+Math.abs(m.rotation.z-c.rot[1])<.01) c.awake=false; }
 
   // plekken met een menu
   let near=null;
