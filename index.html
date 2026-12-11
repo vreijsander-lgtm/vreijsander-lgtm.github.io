@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl" data-stijl="blauwdruk">
+<html lang="nl" data-stijl="zine">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,7 +10,7 @@
   if (location.hostname === "localhost") location.replace(location.href.replace("//localhost", "//127.0.0.1"));
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,500..900&family=Space+Mono:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <script>(function(){var m=location.search.match(/[?&]stijl=(\w+)/);if(m)document.documentElement.setAttribute("data-stijl",m[1]);})();</script>
 <style>
   :root{
@@ -432,6 +432,109 @@
   html[data-stijl=blauwdruk] footer{font-family:var(--type)}
   html[data-stijl=blauwdruk] .hero .hl{box-decoration-break:clone}
   @media (max-width:640px){html[data-stijl=blauwdruk] section:not(#arcade) > .wrap::before{display:none} html[data-stijl=blauwdruk] .links a{font-family:var(--body);font-size:13px;text-transform:none}}
+  /* =====================================================================
+     ZINE: de site als zelfgedrukt risograaf-boekje. Twee inkten (fluoroze en blauw)
+     die net niet precies op elkaar vallen, korrelig papier, rasterpuntjes en stickers.
+     ===================================================================== */
+  html[data-stijl=zine]{--paper:#f3ede1;--paper2:#e7dece;--ink:#1d1a33;--soft:#5a5470;--line:#d6cbb6;--pink:#ff3d97;--blue:#2f3fd4;--hl:#ffe14a;
+    --note-y:#fff09a;--note-p:#ffc6e1;--note-b:#c9d3ff;--note-g:#cfeec5;
+    --night:#2f3fd4;--night2:#3a4ae0;--night-line:#6372f2;--night-text:#ffffff;--night-soft:#d7dcff;--gold:#ffe14a;
+    --head:"Anybody","Bricolage Grotesque",system-ui,sans-serif;--type:"Space Mono",ui-monospace,monospace;--sketch:3px}
+  html[data-stijl=zine] body{overflow-x:hidden;background-color:var(--paper);background-size:240px 240px;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2 0 0 0 0 .15 0 0 0 0 .1 0 0 0 .5 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.35'/%3E%3C/svg%3E")}
+  html[data-stijl=zine] ::selection{background:var(--pink);color:#fff}
+  html[data-stijl=zine]{scrollbar-color:var(--pink) var(--paper2)}
+  /* koppen: brede zware letters, blauw met een roze drukfout eronder */
+  html[data-stijl=zine] :is(h1,h2){font-family:var(--head);font-stretch:130%;font-weight:900;letter-spacing:-.03em;color:var(--blue);text-shadow:.07em .05em 0 var(--pink)}
+  html[data-stijl=zine] .hero h1{font-size:clamp(38px,5.4vw,70px);font-stretch:115%;line-height:1.02;text-shadow:.055em .045em 0 var(--pink)}
+  html[data-stijl=zine] h2{font-size:clamp(30px,4.4vw,52px)}
+  html[data-stijl=zine] h3{font-family:var(--head);font-stretch:112%;font-weight:800}
+  html[data-stijl=zine] .hl{color:var(--ink);text-shadow:none;background:var(--hl);padding:0 .12em;box-shadow:.06em .06em 0 var(--pink);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+  html[data-stijl=zine] #arcade h2{color:#fff;text-shadow:.07em .05em 0 var(--pink)}
+  html[data-stijl=zine] #arcade h2 .gold{color:var(--gold)}
+  html[data-stijl=zine] .hero .hi{color:var(--pink)}
+  html[data-stijl=zine] .title p{color:var(--soft)}
+  /* nav */
+  html[data-stijl=zine] nav{background:rgba(243,237,225,.94);border-bottom:3px solid var(--ink)}
+  html[data-stijl=zine] .brand{color:var(--blue);text-shadow:2px 1px 0 var(--pink)}
+  html[data-stijl=zine] .links a{font:700 15px var(--type);color:var(--ink);text-transform:lowercase;border-radius:3px}
+  html[data-stijl=zine] .links a:hover{border-color:var(--ink);background:#fff}
+  html[data-stijl=zine] .links a.on{background:var(--pink);color:#fff;border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+  html[data-stijl=zine] .links .lang,html[data-stijl=zine] .links .gh{border-radius:3px}
+  /* knoppen als stempels */
+  html[data-stijl=zine] .btn{font:700 15px var(--type);text-transform:uppercase;letter-spacing:.02em;border:2.5px solid var(--ink);border-radius:3px;background:#fff;color:var(--ink);box-shadow:4px 4px 0 var(--pink)}
+  html[data-stijl=zine] .btn:hover{box-shadow:6px 6px 0 var(--pink)}
+  html[data-stijl=zine] .btn.ink{background:var(--blue);color:#fff;box-shadow:4px 4px 0 var(--pink)}
+  html[data-stijl=zine] .game-info .btn{background:transparent;color:#fff;border-color:#fff;box-shadow:4px 4px 0 var(--ink)}
+  html[data-stijl=zine] .game-info .btn.ink{background:var(--gold);color:var(--ink);border-color:var(--ink);box-shadow:4px 4px 0 var(--pink)}
+  /* kaartjes: papier met rasterpuntjes bovenaan en een verschoven inktschaduw */
+  html[data-stijl=zine] :is(.card,.pk-card){border:2px solid var(--ink);border-radius:2px;
+    background:linear-gradient(#fffcf4,#fffcf4) 0 30px/100% 100% no-repeat,radial-gradient(circle,rgba(47,63,212,.45) 1.1px,transparent 1.5px) 0 0/7px 7px #fffcf4;
+    box-shadow:7px 7px 0 var(--pink)}
+  html[data-stijl=zine] .card:nth-child(2n),html[data-stijl=zine] .pk-card:nth-child(2){box-shadow:7px 7px 0 var(--blue);
+    background:linear-gradient(#fffcf4,#fffcf4) 0 30px/100% 100% no-repeat,radial-gradient(circle,rgba(255,61,151,.55) 1.1px,transparent 1.5px) 0 0/7px 7px #fffcf4}
+  html[data-stijl=zine] .card:hover{box-shadow:10px 10px 0 var(--pink)}
+  html[data-stijl=zine] .card:nth-child(2n):hover{box-shadow:10px 10px 0 var(--blue)}
+  html[data-stijl=zine] .card h3{color:var(--blue)}
+  html[data-stijl=zine] .card .tape,html[data-stijl=zine] .pk-card .tape{top:-13px}
+  html[data-stijl=zine] .pk-card h3{color:var(--blue)}
+  html[data-stijl=zine] .pk-mini{background:var(--paper2);border:1.5px solid var(--ink);border-radius:0}
+  html[data-stijl=zine] .pk-bar{border-radius:3px;box-shadow:4px 4px 0 var(--blue)}
+  html[data-stijl=zine] .pk-bar i{background:repeating-linear-gradient(-45deg,var(--pink) 0 9px,#ff70b3 9px 18px)}
+  html[data-stijl=zine] .photo{box-shadow:9px 9px 0 var(--blue),0 18px 30px -18px rgba(0,0,0,.4)}
+  html[data-stijl=zine] .photo figcaption{color:var(--ink)}
+  html[data-stijl=zine] .contact-box{border:2.5px solid var(--ink);border-radius:2px;box-shadow:11px 11px 0 var(--blue)}
+  html[data-stijl=zine] .mail{color:var(--blue);background:linear-gradient(transparent 60%,var(--hl) 60%)}
+  html[data-stijl=zine] .mail:hover{color:var(--pink)}
+  html[data-stijl=zine] .modal{border:2.5px solid var(--ink);border-radius:2px;box-shadow:10px 10px 0 var(--pink)}
+  html[data-stijl=zine] .modal h3{color:var(--blue)}
+  html[data-stijl=zine] .bot-panel{border:2.5px solid var(--ink);border-radius:2px;box-shadow:7px 7px 0 var(--pink)}
+  html[data-stijl=zine] .bot-form button{background:var(--blue)}
+  html[data-stijl=zine] .me-note,html[data-stijl=zine] .sticky,html[data-stijl=zine] .facts{border:2px solid var(--ink)}
+  html[data-stijl=zine] .filter{font-family:var(--type);font-size:15px}
+  html[data-stijl=zine] .filter.on{color:var(--ink);background:none;box-shadow:inset 0 -.45em 0 var(--pink);color:var(--ink)}
+  html[data-stijl=zine] .cv-row{border-bottom:2px dotted var(--line)}
+  html[data-stijl=zine] .cv-row b{color:var(--blue)}
+  html[data-stijl=zine] .skills dt{color:var(--blue)}
+  html[data-stijl=zine] footer{font-family:var(--type)}
+  /* arcade: blauw vlak met rasterpunten */
+  html[data-stijl=zine] #arcade{background:radial-gradient(circle,rgba(255,255,255,.13) 1.2px,transparent 1.6px) 0 0/9px 9px,var(--night)}
+  html[data-stijl=zine] .step-detail{border:2px solid var(--ink);box-shadow:8px 8px 0 var(--pink)}
+  html[data-stijl=zine] .game-info p,html[data-stijl=zine] .arc-cols p,html[data-stijl=zine] .arc-cols li{color:#e4e7ff}
+  /* sectielabel als sticker */
+  html[data-stijl=zine] .sec-no{display:inline-flex;align-items:center;gap:8px;font:700 13px var(--type);text-transform:uppercase;letter-spacing:.12em;color:var(--ink);
+    background:var(--hl);border:2px solid var(--ink);padding:3px 10px 3px 4px;margin-bottom:14px;transform:rotate(-2.5deg);box-shadow:3px 3px 0 var(--ink)}
+  html[data-stijl=zine] .sec-no b{display:inline-grid;place-items:center;background:var(--ink);color:var(--hl);padding:1px 6px;font-weight:700}
+  html[data-stijl=zine] section:nth-of-type(2n) .sec-no{background:var(--note-p);transform:rotate(2deg)}
+  html[data-stijl=zine] #arcade .sec-no{background:var(--gold)}
+  /* rasterpunt-vlekken achter de foto en het contactblok */
+  html[data-stijl=zine] .hero{position:relative;isolation:isolate}
+  html[data-stijl=zine] .hero::after{content:"";position:absolute;z-index:-1;right:max(0px,calc(50% - 560px));top:20px;width:460px;height:460px;pointer-events:none;
+    background:radial-gradient(circle,var(--pink) 1.7px,transparent 2.1px) 0 0/10px 10px;-webkit-mask:radial-gradient(closest-side,#000 25%,transparent);mask:radial-gradient(closest-side,#000 25%,transparent);opacity:.6}
+  html[data-stijl=zine] #contact{position:relative;isolation:isolate}
+  html[data-stijl=zine] #contact::before{content:"";position:absolute;z-index:-1;left:max(-80px,calc(50% - 700px));top:40px;width:420px;height:420px;pointer-events:none;
+    background:radial-gradient(circle,var(--blue) 1.6px,transparent 2px) 0 0/10px 10px;-webkit-mask:radial-gradient(closest-side,#000 20%,transparent);mask:radial-gradient(closest-side,#000 20%,transparent);opacity:.45}
+  /* lopende band met wat ik gebruik */
+  .ticker{display:none}
+  html[data-stijl=zine] .ticker{display:block;position:relative;z-index:3;margin:10px -10px -24px;background:var(--pink);border-block:3px solid var(--ink);transform:rotate(-1.4deg);overflow:hidden;white-space:nowrap}
+  html[data-stijl=zine] .ticker div{display:inline-block;padding:9px 0;font:700 17px var(--type);color:#fff;text-transform:uppercase;letter-spacing:.06em;animation:tick 38s linear infinite}
+  html[data-stijl=zine] .ticker div span{color:var(--hl);margin:0 16px}
+  @keyframes tick{to{transform:translateX(-50%)}}
+  /* krabbels in de kantlijn */
+  .doodle{display:none}
+  @media (min-width:1220px){
+    html[data-stijl=zine] .doodle{display:block;position:absolute;pointer-events:none;fill:none;stroke-linecap:round;stroke-linejoin:round;stroke-width:3;z-index:0}
+  }
+  html[data-stijl=zine] .hand-note{position:absolute;font:700 24px/1.05 var(--hand);color:var(--pink);text-shadow:none;letter-spacing:0;transform:rotate(-6deg);pointer-events:none;white-space:nowrap}
+  @media (max-width:1000px){html[data-stijl=zine] .hand-note{display:none}}
+  @media (prefers-reduced-motion: reduce){html[data-stijl=zine] .ticker div{animation:none}}
+  @media (max-width:640px){
+    html[data-stijl=zine] .links a{font:700 13px var(--body);text-transform:none}
+    html[data-stijl=zine] .hero::after{width:280px;height:280px;right:0}
+    html[data-stijl=zine] :is(.card,.pk-card){box-shadow:5px 5px 0 var(--pink)}
+    html[data-stijl=zine] .contact-box .mail{font-size:clamp(17px,5.6vw,24px);font-stretch:80%;letter-spacing:-.02em}
+    html[data-stijl=zine] .ticker{margin-inline:0}
+  }
 </style>
 </head>
 <body>
@@ -472,6 +575,7 @@
 </header>
 
 
+<div class="ticker" aria-hidden="true"><div>python <span>&#10038;</span> c# <span>&#10038;</span> godot <span>&#10038;</span> unity <span>&#10038;</span> lua <span>&#10038;</span> javascript <span>&#10038;</span> php <span>&#10038;</span> mysql <span>&#10038;</span> raspberry pi <span>&#10038;</span> 3d-printen <span>&#10038;</span> python <span>&#10038;</span> c# <span>&#10038;</span> godot <span>&#10038;</span> unity <span>&#10038;</span> lua <span>&#10038;</span> javascript <span>&#10038;</span> php <span>&#10038;</span> mysql <span>&#10038;</span> raspberry pi <span>&#10038;</span> 3d-printen <span>&#10038;</span> python <span>&#10038;</span> c# <span>&#10038;</span> godot <span>&#10038;</span> unity <span>&#10038;</span> lua <span>&#10038;</span> javascript <span>&#10038;</span> php <span>&#10038;</span> mysql <span>&#10038;</span> raspberry pi <span>&#10038;</span> 3d-printen <span>&#10038;</span> python <span>&#10038;</span> c# <span>&#10038;</span> godot <span>&#10038;</span> unity <span>&#10038;</span> lua <span>&#10038;</span> javascript <span>&#10038;</span> php <span>&#10038;</span> mysql <span>&#10038;</span> raspberry pi <span>&#10038;</span> 3d-printen <span>&#10038;</span> </div></div>
 <section id="arcade">
   <div class="wrap">
     <div class="title">
@@ -1085,6 +1189,31 @@ const WEB3_KEY = "d7ef83e9-7530-4ae3-8572-d9076e0a39a9";
     const upd=()=>document.documentElement.style.setProperty("--sp",Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)).toFixed(4));
     upd(); addEventListener("scroll",upd,{passive:true}); }
   const ph=$(".hero .photo"); if(ph&&ph.parentElement) ph.parentElement.insertAdjacentHTML("beforeend",'<span class="reg a"></span><span class="reg b"></span>');
+})();
+/* ---------- zine: krabbels in de kantlijn en handgeschreven briefjes ---------- */
+(() => {
+  if(document.documentElement.dataset.stijl!=="zine") return;
+  const D={
+    star:'<path d="M30 4 L36 23 L56 23 L40 35 L46 54 L30 42 L14 54 L20 35 L4 23 L24 23 Z"/>',
+    squig:'<path d="M4 30 C14 6 22 54 34 30 S54 6 64 30 S84 54 94 30"/>',
+    spiral:'<path d="M32 32 m0 -2 c4 0 6 4 4 7 c-3 5 -11 3 -12 -3 c-1 -8 9 -13 16 -9 c9 5 8 19 -2 23 c-12 5 -24 -5 -22 -18 c2 -14 20 -20 31 -11"/>',
+    bolt:'<path d="M34 2 L14 34 L30 34 L22 62 L48 24 L32 24 L40 2 Z"/>',
+    spark:'<path d="M30 4 V56 M4 30 H56 M12 12 L48 48 M48 12 L12 48"/>',
+    arrow:'<path d="M6 10 C40 4 70 20 74 52"/><path d="M62 44 L74 54 L80 40"/>'
+  };
+  const put=(sec,name,css,color,rot,size=60)=>{ const el=$(sec); if(!el) return; el.style.position="relative";
+    el.insertAdjacentHTML("beforeend",`<svg class="doodle" viewBox="0 0 ${name==="squig"?100:name==="arrow"?86:64} 64" style="${css};width:${size}px;stroke:${color};transform:rotate(${rot}deg)" aria-hidden="true">${D[name]}</svg>`); };
+  put(".hero","star","left:calc(50% - 610px);top:60px","var(--pink)",-12,54);
+  put(".hero","squig","left:calc(50% - 620px);bottom:70px","var(--blue)",8,90);
+  put("#projecten","spiral","right:calc(50% - 620px);top:90px","var(--pink)",0,56);
+  put("#projecten","spark","left:calc(50% - 600px);bottom:120px","var(--blue)",10,40);
+  put("#cv","bolt","right:calc(50% - 610px);top:120px","var(--blue)",12,46);
+  put("#cv","star","left:calc(50% - 600px);bottom:90px","var(--pink)",18,38);
+  put("#punten","squig","right:calc(50% - 630px);top:110px","var(--pink)",-10,90);
+  put("#contact","spark","right:calc(50% - 600px);top:120px","var(--pink)",-8,44);
+  // handgeschreven briefjes (alleen echte dingen)
+  const t=$("#projecten .title"); if(t){ t.style.position="relative"; t.insertAdjacentHTML("beforeend",'<span class="hand-note" style="right:0;bottom:-6px">klik er maar op!<svg viewBox="0 0 86 64" style="width:46px;display:block;margin:-2px 0 0 60px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;transform:rotate(30deg)"><path d="M6 10 C40 4 70 20 74 52"/><path d="M62 44 L74 54 L80 40"/></svg></span>'); }
+  const c=$("#contact h2"); if(c){ c.style.position="relative"; c.insertAdjacentHTML("beforeend",'<span class="hand-note" style="right:6px;top:10px;font-size:28px;transform:rotate(5deg)">stuur maar!</span>'); }
 })();
 </script>
 </body>
