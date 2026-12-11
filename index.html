@@ -311,6 +311,19 @@
   .bot-form{display:flex;gap:6px}
   .bot-form input{flex:1;min-width:0;font:15px var(--body);padding:7px 9px;border:2px solid var(--ink);background:#fff;border-radius:6px}
   .bot-form button{font:700 15px var(--body);padding:0 12px;border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:6px;cursor:pointer}
+  /* ---------- feestmodus op 12 oktober (testen: ?feest achter de link) ---------- */
+  .feest-banner{position:relative;padding:0 0 6px}
+  .slinger{display:flex;justify-content:space-between;height:30px;border-top:2px solid var(--ink);overflow:hidden;padding:0 6px}
+  .slinger i{flex:0 0 26px;height:28px;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top center;animation:wapper 2.6s ease-in-out infinite}
+  .slinger i:nth-child(5n+1){background:var(--pink)}.slinger i:nth-child(5n+2){background:var(--hl)}.slinger i:nth-child(5n+3){background:#6fa8ff}.slinger i:nth-child(5n+4){background:#7ccf8a}.slinger i:nth-child(5n){background:var(--gold)}
+  .slinger i:nth-child(2n){animation-delay:-1.3s}
+  @keyframes wapper{50%{transform:rotate(6deg)}}
+  .feest-note{display:block;margin:10px auto 0;background:var(--note-y);border:0;padding:10px 20px 12px;font:700 30px/1.1 var(--hand);color:var(--ink);transform:rotate(-1.5deg);box-shadow:0 1px 2px rgba(0,0,0,.08),0 10px 18px -10px rgba(60,40,20,.45);cursor:pointer}
+  .feest-note span{display:block;font:14px var(--body);color:var(--soft);margin-top:2px}
+  .feest-note:hover{transform:rotate(1deg) scale(1.03)}
+  .bot-btn .feest-hat{position:absolute;left:19px;top:-20px;width:26px;height:28px;pointer-events:none;transform:rotate(-12deg)}
+  .bot-btn{position:relative}
+  #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:300}
 </style>
 </head>
 <body>
@@ -734,7 +747,7 @@ Regels:
 - Over Sander zelf weet je ALLEEN wat hieronder staat. Staat iets er niet in, zeg dan vriendelijk dat je dat niet weet en dat de bezoeker hem kan mailen op Sandervreij@gmail.com. Verzin nooit iets over hem, ook niet als je ernaar gevraagd wordt.
 - Contactgegevens, adres en geboortedatum die hieronder staan mag je delen als iemand ernaar vraagt. Andere persoonlijke gegevens heb je niet.
 - Puntenkaart nu: ${$("#pkTot").textContent} van de ${$("#pkMax").textContent} studiepunten.
-
+${window.FEEST?`- Vandaag (12 oktober) is Sander jarig: hij wordt ${window.FEEST}! Wees extra feestelijk en vrolijk, en zeg dat bezoekers hem kunnen feliciteren.\n`:""}
 PUNTENKAART (van mijnpuntenkaart.nl, per leerjaar; per vak het aantal studiepunten en of het al is afgetekend):
 ${pkFacts()}
 
@@ -792,7 +805,7 @@ ${FACTS}`;
   let greeted=false;
   function toggle(open){
     bot.classList.toggle("open",open); $("#botBtn").setAttribute("aria-expanded",open);
-    if(open){ if(!greeted){ greeted=true; add("Hoi! Waar wil je meer over weten?"); } if(innerWidth>640) inp.focus(); }
+    if(open){ if(!greeted){ greeted=true; add(window.FEEST?"Hoi! Vandaag is Sander jarig! Waar wil je meer over weten?":"Hoi! Waar wil je meer over weten?"); } if(innerWidth>640) inp.focus(); }
   }
   $("#botBtn").onclick=()=>toggle(!bot.classList.contains("open"));
   $("#botClose").onclick=()=>toggle(false);
@@ -825,6 +838,40 @@ ${FACTS}`;
     document.cookie=x; document.cookie=x+";domain="+h; document.cookie=x+";domain=."+h;
     location.reload();
   };
+})();
+/* ---------- feestmodus: alleen op 12 oktober (of met ?feest in de link) ---------- */
+(() => {
+  const now=new Date(), test=/[?&]feest\b/.test(location.search);
+  if(!test && !(now.getMonth()===9 && now.getDate()===12)) return;
+  const age=now.getFullYear()-2009;
+  window.FEEST=age;
+  document.title="Sander is jarig!";
+  const b=document.createElement("div"); b.className="feest-banner";
+  b.innerHTML=`<div class="slinger" aria-hidden="true">${"<i></i>".repeat(60)}</div>
+    <div class="wrap"><button type="button" class="feest-note" id="feestNote">Vandaag is Sander jarig! Hij wordt ${age}.<span>klik voor confetti</span></button></div>`;
+  document.querySelector("nav").after(b);
+  const hat=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  hat.setAttribute("viewBox","0 0 26 28"); hat.setAttribute("class","feest-hat"); hat.setAttribute("aria-hidden","true");
+  hat.innerHTML='<path d="M13 3 L23 26 L3 26 Z" fill="#e0407a" stroke="#1d1b20" stroke-width="2" stroke-linejoin="round"/><path d="M8 15 L18 15 M6 21 L20 21" stroke="#ffe46b" stroke-width="2.5"/><circle cx="13" cy="3.5" r="3.2" fill="#ffe46b" stroke="#1d1b20" stroke-width="1.5"/>';
+  $("#botBtn").append(hat);
+
+  function confetti(){
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let c=$("#confetti"); if(!c){ c=document.createElement("canvas"); c.id="confetti"; document.body.append(c); }
+    const x=c.getContext("2d"), W=c.width=innerWidth, H=c.height=innerHeight;
+    const cols=["#e0407a","#ffe46b","#6fa8ff","#7ccf8a","#ffcf5a","#1d1b20"];
+    const ps=Array.from({length:180},()=>({x:Math.random()*W,y:-20-Math.random()*H*.6,vx:(Math.random()-.5)*3,vy:2+Math.random()*3,r:Math.random()*6.3,vr:(Math.random()-.5)*.3,w:6+Math.random()*6,h:4+Math.random()*5,c:cols[Math.random()*cols.length|0]}));
+    const t0=performance.now();
+    (function frame(t){
+      x.clearRect(0,0,W,H);
+      let alive=0;
+      for(const p of ps){ p.x+=p.vx+Math.sin((t+p.r*500)/300)*.6; p.y+=p.vy; p.vy+=.03; p.r+=p.vr;
+        if(p.y<H+20){ alive++; x.save(); x.translate(p.x,p.y); x.rotate(p.r); x.fillStyle=p.c; x.fillRect(-p.w/2,-p.h/2,p.w,p.h); x.restore(); } }
+      if(alive && t-t0<9000) requestAnimationFrame(frame); else c.remove();
+    })(t0);
+  }
+  $("#feestNote").onclick=confetti;
+  setTimeout(confetti,400);
 })();
 </script>
 </body>
