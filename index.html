@@ -719,9 +719,22 @@ Regels:
 - Puntenkaart nu: ${$("#pkTot").textContent} van de ${$("#pkMax").textContent} studiepunten.
 
 ${FACTS}`;
-  const chat=[]; let busy=false, waitUntil=0;
+  const chat=[]; let busy=false, waitUntil=0, usedSlow=false;
   const clean = t => t.replace(/\*\*|__|`|^#+\s*/gm,"").trim();
+  // Snelle AI via mijn Cloudflare Worker (Groq), zie tools/ai-worker.js. Leeg = gratis Pollinations.
+  const AI_URL = "https://sander-pages.vreijsander.workers.dev";
   async function askAI(q){
+    usedSlow=false;
+    if(AI_URL){
+      try{
+        const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},
+          body:JSON.stringify({messages:[{role:"system",content:system()},...chat.slice(-8),{role:"user",content:q}]})});
+        const d=await r.json().catch(()=>({}));
+        if(r.ok&&d.text){ chat.push({role:"user",content:q},{role:"assistant",content:d.text}); return clean(d.text); }
+      }catch(e){}
+      // lukt de snelle AI niet, dan de gratis langzame als reserve
+    }
+    usedSlow=true;
     const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},
       body:JSON.stringify({model:"openai",private:true,messages:[{role:"system",content:system()},...chat.slice(-8),{role:"user",content:q}]})});
     const d=await r.json().catch(()=>({}));
@@ -744,7 +757,7 @@ ${FACTS}`;
           if(hit){ add(hit[1](),false,m); break; }
           for(let n=left;n>0;n--){ add(`Even nadenken... (${n})`,false,m); await new Promise(r=>setTimeout(r,1000)); }
         }
-        try{ add([await askAI(q),...extra],false,m); waitUntil=Date.now()+46000; break; }
+        try{ add([await askAI(q),...extra],false,m); if(usedSlow) waitUntil=Date.now()+46000; break; }
         catch(e){
           if(e.retry && tries<2){ waitUntil=Date.now()+e.retry*1000+1000; continue; }
           add(hit?hit[1]():["De AI is nu even niet bereikbaar. Probeer het straks nog eens, of mail Sander: Sandervreij@gmail.com."],false,m); break;
