@@ -393,6 +393,45 @@
   .titleblock span:nth-child(odd){color:#9fb4d8}
   .titleblock .big{grid-column:1/-1;font:700 15px var(--type);color:#fff;text-align:center;padding:7px 10px}
   @media (max-width:640px){html[data-stijl=blauwdruk] body::after{display:none}}
+  /* ---------- blauwdruk extra's ---------- */
+  html[data-stijl=blauwdruk] #arcade .btn:not(.ink){--ink:#eef3ff;color:#eef3ff;border-color:#eef3ff;box-shadow:3px 4px 0 #000}
+  html[data-stijl=blauwdruk] body{cursor:crosshair}
+  html[data-stijl=blauwdruk] :is(a,button,input,textarea,select,label,.card){cursor:auto}
+  html[data-stijl=blauwdruk] :is(a,button,.card){cursor:pointer}
+  html[data-stijl=blauwdruk] :is(input,textarea){cursor:text}
+  /* genummerd label boven elke kop: 01 / ARCADE */
+  .sec-no{display:none}
+  html[data-stijl=blauwdruk] .sec-no{display:flex;align-items:center;gap:10px;font:700 13px var(--type);letter-spacing:.18em;text-transform:uppercase;color:#9fc3f5;margin-bottom:10px}
+  html[data-stijl=blauwdruk] .sec-no b{display:inline-grid;place-items:center;min-width:30px;height:24px;padding:0 6px;border:1.5px solid currentColor;color:#fff;font-weight:700}
+  html[data-stijl=blauwdruk] .sec-no::after{content:"";width:70px;height:0;border-top:1.5px dashed currentColor}
+  html[data-stijl=blauwdruk] #arcade .sec-no{color:var(--gold)}
+  /* maatlijn bovenaan elke sectie |<-- 1060 -->| */
+  html[data-stijl=blauwdruk] section:not(#arcade) > .wrap{position:relative}
+  html[data-stijl=blauwdruk] section:not(#arcade) > .wrap::before{content:attr(data-maat);position:absolute;left:26px;right:26px;top:-46px;height:14px;
+    font:11px/14px var(--type);letter-spacing:.1em;text-align:center;color:#b8d2f6;pointer-events:none;
+    background:linear-gradient(#b8d2f6,#b8d2f6) 0 50%/calc(50% - 34px) 1px no-repeat,linear-gradient(#b8d2f6,#b8d2f6) 100% 50%/calc(50% - 34px) 1px no-repeat;
+    border-left:1.5px solid #b8d2f6;border-right:1.5px solid #b8d2f6}
+  /* meetlint onder de nav die meegroeit als je scrollt */
+  .meetlint{display:none}
+  html[data-stijl=blauwdruk] .meetlint{display:block;position:absolute;left:0;bottom:-8px;height:6px;width:calc(var(--sp,0)*100%);pointer-events:none;
+    background:repeating-linear-gradient(90deg,#1d1b20 0 1px,transparent 1px 10px) 0 0/100% 4px no-repeat,#ffcf5a;border-right:2px solid #1d1b20;box-shadow:0 1px 0 rgba(0,0,0,.3)}
+  html[data-stijl=blauwdruk] nav{position:sticky}
+  /* knoppen: technische stijl met hoekjes */
+  html[data-stijl=blauwdruk] .btn{border-radius:2px;font-family:var(--type);letter-spacing:.03em;text-transform:uppercase;font-size:15px}
+  html[data-stijl=blauwdruk] .links a,html[data-stijl=blauwdruk] .links .lang{border-radius:2px}
+  html[data-stijl=blauwdruk] .links a{font-family:var(--type);font-size:15px;text-transform:lowercase}
+  html[data-stijl=blauwdruk] .links a:hover{border-style:dashed}
+  /* polaroid met maatlijn en registratiekruisjes */
+  html[data-stijl=blauwdruk] .hero-grid > :last-child{position:relative}
+  .reg{display:none}
+  html[data-stijl=blauwdruk] .reg{display:block;position:absolute;width:22px;height:22px;pointer-events:none;
+    background:linear-gradient(#cfe2ff,#cfe2ff) 50% 0/1.5px 100% no-repeat,linear-gradient(#cfe2ff,#cfe2ff) 0 50%/100% 1.5px no-repeat}
+  html[data-stijl=blauwdruk] .reg::after{content:"";position:absolute;inset:5px;border:1.5px solid #cfe2ff;border-radius:50%}
+  html[data-stijl=blauwdruk] .reg.a{left:2%;top:2%} html[data-stijl=blauwdruk] .reg.b{right:2%;bottom:2%}
+  /* kopjes in het CV en de footer in tekenletters */
+  html[data-stijl=blauwdruk] footer{font-family:var(--type)}
+  html[data-stijl=blauwdruk] .hero .hl{box-decoration-break:clone}
+  @media (max-width:640px){html[data-stijl=blauwdruk] section:not(#arcade) > .wrap::before{display:none} html[data-stijl=blauwdruk] .links a{font-family:var(--body);font-size:13px;text-transform:none}}
 </style>
 </head>
 <body>
@@ -1031,6 +1070,21 @@ const WEB3_KEY = "d7ef83e9-7530-4ae3-8572-d9076e0a39a9";
   addEventListener("pointermove",e=>{ ex=e.clientX; ey=e.clientY; if(raf) return; raf=requestAnimationFrame(()=>{ raf=0;
     root.style.setProperty("--mx",ex+"px"); root.style.setProperty("--my",ey+"px");
     if(xy) xy.textContent="X "+String(Math.round(ex)).padStart(4,"0")+" \u00b7 Y "+String(Math.round(ey+scrollY)).padStart(4,"0")+" mm"; }); },{passive:true});
+})();
+/* ---------- blauwdruk extra's: sectielabels, maatlijnen, meetlint, registratiekruisjes ---------- */
+(() => {
+  const names={arcade:"arcade",projecten:"projecten",cv:"cv",punten:"puntenkaart",contact:"contact"};
+  let n=0;
+  document.querySelectorAll("section[id]").forEach(sec=>{
+    const h=sec.querySelector("h2"); if(!h||!names[sec.id]) return; n++;
+    h.insertAdjacentHTML("beforebegin",`<span class="sec-no" aria-hidden="true"><b>${String(n).padStart(2,"0")}</b>${names[sec.id]}</span>`);
+  });
+  const sizeUp=()=>document.querySelectorAll("section:not(#arcade) > .wrap").forEach(w=>w.dataset.maat=Math.round(w.clientWidth-52)+" px");
+  sizeUp(); addEventListener("resize",sizeUp);
+  const nav=$("nav"); if(nav){ nav.insertAdjacentHTML("beforeend",'<span class="meetlint" aria-hidden="true"></span>');
+    const upd=()=>document.documentElement.style.setProperty("--sp",Math.min(1,scrollY/Math.max(1,document.documentElement.scrollHeight-innerHeight)).toFixed(4));
+    upd(); addEventListener("scroll",upd,{passive:true}); }
+  const ph=$(".hero .photo"); if(ph&&ph.parentElement) ph.parentElement.insertAdjacentHTML("beforeend",'<span class="reg a"></span><span class="reg b"></span>');
 })();
 </script>
 </body>
