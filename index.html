@@ -100,6 +100,32 @@
   @media (pointer:coarse){.touch{display:flex}.keys{display:none}.prompt{bottom:104px}.menu{bottom:10px}.m-foot{display:none}.prompt kbd{display:none}.prompt .btn{font-size:15px}}
   @media (max-width:560px){.brand b{font-size:21px}.brand span{font-size:13px}.menu{max-height:72vh}}
 
+  /* het hulpje: een robotje dat met je meevliegt, met een knop erboven */
+  .buddy-btn{position:fixed;left:0;top:0;z-index:4;display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font:700 13px "Atkinson Hyperlegible";cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.2);white-space:nowrap;will-change:transform;transition:opacity .2s}
+  .buddy-btn svg{width:26px;height:26px;image-rendering:pixelated}
+  .buddy-btn:after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--ink);border-bottom:0}
+  .buddy-btn.hide{opacity:0;pointer-events:none}
+  .buddy-btn.talk{background:var(--gold)}
+  .chat{position:fixed;left:18px;bottom:18px;z-index:9;width:min(360px,calc(100% - 24px));max-height:min(70vh,560px);display:none;flex-direction:column;background:var(--card);border:3px solid var(--ink);border-radius:18px;box-shadow:0 6px 0 var(--ink),0 30px 60px -20px rgba(0,0,0,.45)}
+  .chat.open{display:flex;animation:cpop2 .22s cubic-bezier(.2,1.4,.4,1)}
+  @keyframes cpop2{from{transform:scale(.9) translateY(20px);opacity:0}}
+  .c-head{flex:none;display:flex;align-items:center;gap:10px;padding:12px 14px 8px}
+  .c-head svg{width:34px;height:34px;image-rendering:pixelated}
+  .c-head b{font:800 20px "Bricolage Grotesque"}
+  .c-head small{display:block;font-size:12px;color:var(--soft)}
+  .c-head .x{margin-left:auto;width:34px;height:34px;border-radius:50%;border:0;background:#efe8db;font:700 18px sans-serif;cursor:pointer;color:var(--ink)}
+  .c-log{flex:1;min-height:80px;overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:6px 14px;font-size:15px;line-height:1.4;border-top:2px dashed #e3d9c6}
+  .c-log .m{white-space:pre-line;max-width:90%;padding:7px 11px;border:2px solid var(--ink);border-radius:14px 14px 14px 4px;background:#fff}
+  .c-log .m.me{align-self:flex-end;background:#ffe9a8;border-radius:14px 14px 4px 14px}
+  .c-log .m .go{display:inline-flex;margin:6px 6px 0 0;font:700 13px "Atkinson Hyperlegible";color:#fff;background:var(--accent);border:2px solid var(--ink);padding:3px 10px;border-radius:999px;cursor:pointer;text-decoration:none}
+  .c-log .m a.go{background:#fff;color:var(--ink)}
+  .c-chips{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:8px 14px 4px}
+  .c-chips button{font:700 13px "Atkinson Hyperlegible";border:2px solid var(--ink);background:#fff;padding:3px 10px;border-radius:999px;cursor:pointer;color:var(--ink)}
+  .c-chips button.tp{background:#dff1ff}
+  .c-form{flex:none;display:flex;gap:6px;padding:6px 14px 14px}
+  .c-form input{flex:1;min-width:0;font:15px "Atkinson Hyperlegible";padding:8px 10px;border:2px solid var(--ink);background:#fff;border-radius:10px;color:var(--ink)}
+  .c-form button{font:700 15px "Atkinson Hyperlegible";padding:0 14px;border:2px solid var(--ink);background:var(--ink);color:#fff;border-radius:10px;cursor:pointer}
+  @media (pointer:coarse){.chat{left:12px;bottom:10px;max-height:62vh}}
   /* als 3D niet werkt: alles gewoon onder elkaar */
   body.flat{overflow:auto;height:auto}
   .flat-page{max-width:640px;margin:0 auto;padding:30px 18px 60px}
@@ -121,6 +147,13 @@
 <div class="touch" id="touch">
   <div><button data-k="left" aria-label="Links">&#9664;</button><button data-k="right" aria-label="Rechts">&#9654;</button></div>
   <div><button data-k="down" aria-label="Rem">&#9660;</button><button data-k="jump" class="jump" aria-label="Springen">SPRING</button><button data-k="up" aria-label="Trappen">&#9650;</button></div>
+</div>
+<button class="buddy-btn hide" id="buddyBtn" type="button" aria-label="Vraag het mij (T)" aria-expanded="false"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="0" width="2" height="2" fill="#1d1b24"/><rect x="7" y="0" width="2" height="1" fill="#ff4f8b"/><rect x="2" y="2" width="12" height="9" fill="#1d1b24"/><rect x="3" y="3" width="10" height="7" fill="#e9e4da"/><rect x="4" y="4" width="8" height="4" fill="#1d1b24"/><g class="eyes"><rect x="5" y="5" width="2" height="2" fill="#ffd23f"/><rect x="9" y="5" width="2" height="2" fill="#ffd23f"/></g><rect x="6" y="9" width="4" height="1" fill="#1d1b24"/><rect x="0" y="5" width="2" height="4" fill="#1d1b24"/><rect x="14" y="5" width="2" height="4" fill="#1d1b24"/><rect x="4" y="11" width="8" height="4" fill="#1d1b24"/><rect x="5" y="12" width="6" height="2" fill="#3fb6ff"/></svg><span>vraag het mij <kbd style="height:20px;min-width:20px;font-size:11px;box-shadow:none;border:1px solid #ccc">T</kbd></span></button>
+<div class="chat" id="chat" role="dialog" aria-label="Vraag het mij">
+  <div class="c-head"><svg viewBox="0 0 16 16" shape-rendering="crispEdges" aria-hidden="true"><rect x="7" y="0" width="2" height="2" fill="#1d1b24"/><rect x="7" y="0" width="2" height="1" fill="#ff4f8b"/><rect x="2" y="2" width="12" height="9" fill="#1d1b24"/><rect x="3" y="3" width="10" height="7" fill="#e9e4da"/><rect x="4" y="4" width="8" height="4" fill="#1d1b24"/><g class="eyes"><rect x="5" y="5" width="2" height="2" fill="#ffd23f"/><rect x="9" y="5" width="2" height="2" fill="#ffd23f"/></g><rect x="6" y="9" width="4" height="1" fill="#1d1b24"/><rect x="0" y="5" width="2" height="4" fill="#1d1b24"/><rect x="14" y="5" width="2" height="4" fill="#1d1b24"/><rect x="4" y="11" width="8" height="4" fill="#1d1b24"/><rect x="5" y="12" width="6" height="2" fill="#3fb6ff"/></svg><div><b>Bob</b><small>het hulpje van Sander &middot; kan je ook teleporteren</small></div><button class="x" id="chatClose" type="button" aria-label="Sluiten">&times;</button></div>
+  <div class="c-log" id="chatLog" aria-live="polite"></div>
+  <div class="c-chips" id="chatChips"></div>
+  <form class="c-form" id="chatForm"><input id="chatIn" placeholder="Vraag iets, of: breng me naar de arcade" autocomplete="off" aria-label="Je vraag"><button type="submit">stuur</button></form>
 </div>
 <div class="menu" id="menu" role="dialog" aria-modal="false" aria-labelledby="mTitle">
   <div class="m-head"><div><div class="tag" id="mTag"></div><h2 id="mTitle"></h2></div><button class="x" id="mClose" type="button" aria-label="Sluiten">&times;</button></div>
@@ -172,7 +205,7 @@ const STEPS=[
 
 const INFO={
   help:{tag:"Start",label:"Hoe werkt het?",tabs:[
-    ["Besturing",`<dl><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>trappen en remmen (of pijltjes)</dd><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>sturen</dd><dt><kbd>Spatie</kbd></dt><dd>springen</dd><dt><kbd>E</kbd></dt><dd>menu openen bij een vlag</dd><dt><kbd>R</kbd></dt><dd>terug naar de laatste veilige plek</dd><dt><kbd>Esc</kbd></dt><dd>menu sluiten</dd></dl>
+    ["Besturing",`<dl><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>trappen en remmen (of pijltjes)</dd><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>sturen</dd><dt><kbd>Spatie</kbd></dt><dd>springen</dd><dt><kbd>E</kbd></dt><dd>menu openen bij een vlag</dd><dt><kbd>T</kbd></dt><dd>praat met Bob, het robotje dat met je meevliegt. Hij kan je ook teleporteren.</dd><dt><kbd>R</kbd></dt><dd>terug naar de laatste veilige plek</dd><dt><kbd>Esc</kbd></dt><dd>menu sluiten</dd></dl>
       <p>Op je telefoon gebruik je de knoppen onderin.</p>`],
     ["Wat is dit?",`<p>Dit is mijn portfolio, maar dan als een wereld van zwevende eilanden. Op elk eiland staat een vlag. Fiets erheen, ga op de witte ring staan en druk op <kbd>E</kbd>: dan krijg je een klein menu met alles over dat onderwerp.</p>
       <ul><li><b>West:</b> over mij, en verderop mijn CV</li><li><b>Oost:</b> de arcade (speelbaar!) en contact</li><li><b>Noord:</b> projecten, en daarachter de puntenkaart</li></ul>
@@ -458,6 +491,22 @@ bike.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
 const shadowBlob=new THREE.Mesh(new THREE.CircleGeometry(1.3,20),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.22,depthWrite:false}));
 shadowBlob.rotation.x=-Math.PI/2; scene.add(shadowBlob);
 
+/* Bob: het robotje dat met je meevliegt */
+const buddy=new THREE.Group(); scene.add(buddy);
+const bBody=new THREE.Group(); buddy.add(bBody);
+add(B(.9,.7,.7),0xe9e4da,0,0,0,bBody);
+const bHead=new THREE.Group(); bHead.position.y=.75; bBody.add(bHead);
+add(B(1.15,.85,.85),0x2b2935,0,0,0,bHead);
+add(B(.9,.55,.05),0x3c3a4a,0,0,.43,bHead);
+const bEyes=[-.2,.2].map(x=>add(B(.18,.18,.05),0xffd23f,x,.03,.46,bHead,{emissive:0xffb000,emissiveIntensity:.9}));
+add(new THREE.CylinderGeometry(.03,.03,.4,6),0x2b2935,0,.6,0,bHead);
+const bLamp=add(new THREE.SphereGeometry(.12,10,8),0xff4f8b,0,.82,0,bHead,{emissive:0xff2f6b,emissiveIntensity:.6});
+const bProp=new THREE.Group(); bProp.position.y=-.45; bBody.add(bProp);
+add(new THREE.ConeGeometry(.3,.4,8),0x3fb6ff,0,0,0,bProp,{emissive:0x3fb6ff,emissiveIntensity:.5}).rotation.x=Math.PI;
+for(const s of[-1,1]) add(B(.18,.5,.18),0xe9e4da,s*.6,0,0,bBody);
+buddy.scale.setScalar(1.15); buddy.position.set(2,3,9);
+buddy.traverse(o=>{ if(o.isMesh) o.castShadow=true; });
+
 /* stofwolkjes */
 const puffs=[]; const pg=new THREE.IcosahedronGeometry(.3,0);
 for(let i=0;i<40;i++){ const m=new THREE.Mesh(pg,new THREE.MeshStandardMaterial({color:0xfffaf0,transparent:true,opacity:0,flatShading:true})); m.visible=false; scene.add(m); puffs.push({m,life:0}); }
@@ -576,6 +625,7 @@ let menuOpen=null, firstMove=false, jumpQueued=0;
 const typing=e=>/INPUT|TEXTAREA|SELECT/.test(e.target.tagName);
 addEventListener("keydown",e=>{
   if(arcadeOpen) return;
+  if(chatOpen && e.key==="Escape"){ e.preventDefault(); return toggleChat(false); }
   if(menuOpen){
     if(e.key==="Escape"||(e.code==="KeyE"&&!typing(e))){ e.preventDefault(); return closeMenu(); }
     if(typing(e)) return;
@@ -588,6 +638,7 @@ addEventListener("keydown",e=>{
   if(k){ e.preventDefault(); if(k==="jump"&&!K.jump) jumpQueued=.15; K[k]=1; if(!firstMove){ firstMove=true; $("#keys").style.opacity=0; } }
   if((e.code==="KeyE"||e.code==="Enter") && active){ e.preventDefault(); openMenu(active.id); }
   if(e.code==="KeyR") respawn();
+  if(e.code==="KeyT"){ e.preventDefault(); toggleChat(true); }
 });
 addEventListener("keyup",e=>{ const k=keymap[e.code]; if(k) K[k]=0; });
 addEventListener("blur",()=>Object.keys(K).forEach(k=>K[k]=0));
@@ -640,6 +691,129 @@ function wireForm(){ const f=$("#msgForm"); if(!f) return; const st=f.querySelec
     }catch(err){ say("Versturen lukt nu niet. Probeer het later nog eens, of mail naar "+MAIL+".","err"); }
     btn.disabled=false; });
 }
+
+/* ---------- Bob: vragen beantwoorden en teleporteren ---------- */
+const PLACES=[ // id, naam, woorden waar je op herkent waar iemand heen wil
+  ["help","het startpunt",/start|begin|uitleg|hoe werkt/],
+  ["over","Over mij",/over (mij|hem|sander)|wie is|robot/],
+  ["arcade","de arcade",/arcade|kast|raspberry|\bpi\b|pygame|tetris|shooter|pulsar|star ?toss/],
+  ["projecten","de projecten",/project/],
+  ["godot","de Godot-game",/godot|top.?down|gdscript/],
+  ["isaac","The Binding of Sander",/isaac|binding|lua|\bmod\b|steam/],
+  ["zelda","de Zelda-app",/zelda|\bapp\b|android|java\b|mobiel/],
+  ["frameworks","Frameworks",/framework|django|pok[eé]dex|pok[eé]mon/],
+  ["oop","OOP",/\boop\b|klasse|overerving|staem|c#|csharp/],
+  ["cv","het CV",/\bcv\b|school|opleiding|nova|werk|baan|albert|ah\b|ervaring/],
+  ["punten","de puntenkaart",/punt|studiepunt|voortgang|afgetekend/],
+  ["contact","Contact",/contact|mail|bericht|bereik/],
+];
+const placeFor=q=>PLACES.find(([,,re])=>re.test(q));
+function teleport(id){
+  let x,y,z; if(id==="projecten"){ x=0; y=0; z=-36; } else { const zn=zones.find(o=>o.id===id); if(!zn) return; x=zn.x; y=zn.y; z=zn.z; }
+  if(menuOpen) closeMenu();
+  $("#fade").classList.add("on"); respawning=.6;
+  setTimeout(()=>{ bike.position.set(x,y+.05,z); heading=0; speed=vx=vz=vy=0; grounded=true; safe={x,y,z,h:0};
+    buddy.position.set(x+1.8,y+3,z+1.5); for(let i=0;i<10;i++) puff(x+(Math.random()-.5)*3,y,z+(Math.random()-.5)*3,1.2);
+    $("#fade").classList.remove("on"); },260);
+  if(innerWidth<640) toggleChat(false);
+}
+const strip=h=>h.replace(/<(script|style)[\s\S]*?<\/\1>/g,"").replace(/<br\s*\/?>|<\/(p|li|dd|h3|div)>/g,"\n").replace(/<[^>]+>/g," ").replace(/&nbsp;/g," ").replace(/&middot;/g,"·").replace(/&rarr;/g,"→").replace(/&#10003;/g,"✓").replace(/[ \t]+/g," ").replace(/\n\s+/g,"\n").trim();
+const FACTS=()=>[
+  ...Object.entries(INFO).filter(([id])=>id!=="punten").map(([id,v])=>`${v.label.toUpperCase()} (plek: ${id}):\n`+v.tabs.filter(([t])=>t!=="Bericht").map(([t,h])=>`[${t}] ${strip(h)}`).join("\n")),
+  "CONTACT EN PERSOONLIJK (Sander wil dat je dit mag delen als ernaar gevraagd wordt):\n- E-mail: Sandervreij@gmail.com\n- Telefoon: 06 27123906\n- Geboren: 12 oktober 2009\n- GitHub: https://github.com/vreijsander-lgtm\n- Moedertaal Nederlands, spreekt ook goed Engels",
+  "PROFIEL (uit zijn CV):\nEen enthousiaste en leergierige student Software Development aan het Nova College met een sterke interesse in programmeren en game design. Werkt graag zelfstandig, maar functioneert ook goed in een team. Heeft ervaring met front-end en back-end development. Is klantgericht, denkt in oplossingen en staat open voor feedback om zichzelf te verbeteren.\nInteresses: RPG-games, open world games en TCG (trading card games).\nSport vroeger: zwemmen (2012-2014), korfbal (2015-2018), tennis (2018-2020), badminton (2022-2023).\nOok geleerd: JSON, mobile development, cybersecurity, prompting en 3D-tekenen.",
+  PK?"PUNTENKAART (per leerjaar; per vak de studiepunten en of het is afgetekend):\n"+`Totaal: ${PK.totaal} van ${PK.max}\n`+PK.jaren.map(y=>`${y.jaar}: ${y.punten} van ${y.max}\n`+y.vakken.map(v=>`- ${v.naam} (${v.punten} pt): ${v.klaar?"afgetekend":"nog niet afgetekend"}`).join("\n")).join("\n"):"",
+].join("\n\n");
+const SYSTEM=()=>`Je bent Bob, het hulpje op de portfoliowebsite van Sander Vreijling. De site is een 3D-wereld van zwevende eilanden waar bezoekers rondfietsen; jij bent een klein vrolijk robotje dat met ze meevliegt. Bezoekers (bijvoorbeeld docenten, stagebedrijven, klasgenoten of familie) stellen je vragen.
+
+Zo ben je:
+- Warm, vriendelijk en geduldig. Je klinkt als een behulpzame klasgenoot, niet als een formele chatbot. Blijf ook vriendelijk als iemand onbeleefd is.
+- Je bent trots op Sanders werk, maar je overdrijft niet en maakt hem niet beter dan wat er hieronder staat.
+
+Zo denk je na:
+- Geef een duidelijk, concreet antwoord. Combineer gerust informatie uit verschillende delen hieronder.
+- Je kunt bezoekers teleporteren naar een plek in de wereld. Onder je antwoord verschijnt dan vanzelf een knop "breng me erheen". Zeg dus gerust: "Ik kan je erheen brengen."
+- Plekken: het startpunt (uitleg en besturing), Over mij (west), de arcade (oost, speelbaar), de projecten (noord), het CV (noordwest), contact (noordoost) en de puntenkaart (helemaal noord).
+- Besturing: WASD of pijltjes om te fietsen, spatie om te springen, E om het menu bij een vlag te openen, R om terug te gaan, T om met jou te praten. Er liggen ook munten en geheime eilanden.
+- Algemene vragen (over programmeren, school, techniek) beantwoord je gewoon goed en correct, in eenvoudige woorden.
+
+Regels:
+- BELANGRIJK: antwoord altijd in dezelfde taal als de laatste vraag van de bezoeker.
+- Meestal 2 tot 4 zinnen. Vraagt iemand om meer uitleg, dan hooguit zo'n 8 zinnen.
+- Gewone tekst: geen markdown, geen sterretjes, geen kopjes, geen emoji.
+- Praat over Sander in de derde persoon ("hij").
+- Over Sander zelf weet je ALLEEN wat hieronder staat. Staat iets er niet in, zeg dan vriendelijk dat je dat niet weet en dat de bezoeker hem kan mailen op Sandervreij@gmail.com. Verzin nooit iets over hem.
+- De contactgegevens en geboortedatum hieronder mag je delen als iemand ernaar vraagt. Waar Sander woont weet je NIET: vraagt iemand naar zijn adres of woonplaats, zeg dan vriendelijk dat je dat niet deelt.
+
+INFORMATIE OVER SANDER EN DEZE SITE:
+${FACTS()}`;
+const RULES=[ // snelle antwoorden als de AI niet bereikbaar is
+  [/wie ben jij|wat ben jij|ben je (een )?ai|\bbob\b|hulpje/,"Ik ben Bob, het hulpje van deze site. Ik vlieg met je mee, beantwoord vragen over Sander en kan je teleporteren."],
+  [/^(hoi|hallo|hey|hi|yo|goede)/,"Hoi! Vraag me iets over Sander, of zeg waar je heen wilt."],
+  [/arcade|raspberry|\bpi\b|kast|pygame/,"Sander bouwde een arcadekast op een Raspberry Pi. De games, het menu, de besturing en het netwerk maakte hij zelf, in Python met pygame. Je kunt hem hier spelen."],
+  [/godot|top.?down|gdscript/,"Zijn eerste game in Godot, gemaakt voor het gameproject op school. Je kunt hem in de browser spelen."],
+  [/isaac|binding|lua|mod|steam/,"The Binding of Sander is een mod voor The Binding of Isaac, geschreven in Lua. Hij staat op de Steam Workshop."],
+  [/zelda|app|android|java\b|mobiel/,"De Zelda Compendium-app was zijn eerste mobiele app, in Java."],
+  [/framework|django|pokedex|pok[eé]mon/,"Voor het vak Frameworks maakte hij een Pokédex in Django."],
+  [/oop|klasse|overerving|c#|csharp/,"Voor OOP maakte hij een consoleprogramma in C# met klassen, overerving en interfaces."],
+  [/project|gemaakt|game|spel/,"Behalve de arcade: een game in Godot, een Isaac-mod, een Zelda-app, een Django-site en een C#-programma. Ze staan op het noordeiland."],
+  [/punt|studiepunt|voortgang/,()=>PK?`Op zijn puntenkaart staat nu ${String(PK.totaal).replace(".",",")} van de ${PK.max} punten.`:"De puntenkaart staat op het eiland helemaal in het noorden."],
+  [/school|opleiding|nova|mbo|studie/,"Hij zit in zijn tweede jaar MBO 4 Software Developer op het Nova College in Beverwijk. Daarvoor zat hij op Compaen in Zaandam."],
+  [/werk|baan|albert|ah\b|bijbaan/,"Sinds 2023 werkt hij bij Albert Heijn: vakkenvullen, schoonmaken en achter de kassa."],
+  [/taal|talen|python|javascript|php|html|css|sql|kan hij|skills|programmeer/,"Hij programmeert in Python, C#, JavaScript, PHP, HTML en CSS, Lua en MySQL. Hij werkte ook met pygame, Unity, Godot, Git en Raspberry Pi."],
+  [/contact|mail|bereik|bericht/,"Je kunt hem mailen op Sandervreij@gmail.com, of het formulier gebruiken bij Contact."],
+  [/github|code|repo/,"Al zijn code staat op GitHub: github.com/vreijsander-lgtm"],
+  [/besturing|hoe werkt|toets|springen|fiets/,"WASD of pijltjes om te fietsen, spatie om te springen, E bij een vlag voor het menu, R om terug te gaan en T om met mij te praten."],
+  [/munt|geheim/,"Er liggen 23 munten. Probeer de gele springplank op het starteiland, het bewegende platform in het zuiden en het gat achter de puntenkaart."],
+  [/wie|sander|oud|leeftijd|over hem/,"Sander is 17. Hij zit in zijn tweede jaar Software Development en is meestal bezig met games."],
+];
+// Snelle AI via mijn Cloudflare Worker (Groq), zie tools/ai-worker.js. Lukt dat niet, dan de gratis Pollinations.
+const AI_URL="https://sander-pages.vreijsander.workers.dev";
+const chatLog=$("#chatLog"), chatIn=$("#chatIn"), chatBox=$("#chat"), buddyBtn=$("#buddyBtn");
+const history=[]; let chatOpen=false, chatBusy=false, greeted=false, talkT=0;
+function say(parts,me,el){
+  if(el) el.textContent=""; else { el=document.createElement("div"); el.className="m"+(me?" me":""); }
+  for(const p of [].concat(parts)){
+    if(typeof p==="string"){ el.append(document.createTextNode(p)); continue; }
+    if(!el.querySelector(".acts")) el.append(Object.assign(document.createElement("div"),{className:"acts"}));
+    const box=el.querySelector(".acts");
+    if(p.tp){ const b=document.createElement("button"); b.type="button"; b.className="go"; b.textContent="✦ breng me naar "+p.l; b.onclick=()=>teleport(p.tp); box.append(b); }
+    else if(p.href){ const a=document.createElement("a"); a.className="go"; a.href=p.href; a.textContent=p.l; if(/^(http|mailto)/.test(p.href)){ a.target="_blank"; a.rel="noopener"; } box.append(a); }
+  }
+  if(!el.parentNode) chatLog.append(el); chatLog.scrollTop=chatLog.scrollHeight; if(!me) talkT=1.5; return el;
+}
+const clean=t=>t.replace(/\*\*|__|`|^#+\s*/gm,"").trim();
+async function askAI(q){
+  const messages=[{role:"system",content:SYSTEM()},...history.slice(-8),{role:"user",content:q}];
+  try{ const r=await fetch(AI_URL,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages})});
+    const d=await r.json().catch(()=>({})); if(r.ok&&d.text){ history.push({role:"user",content:q},{role:"assistant",content:d.text}); return clean(d.text); } }catch(e){}
+  const r=await fetch("https://text.pollinations.ai/openai",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({model:"openai",private:true,messages})});
+  const d=await r.json().catch(()=>({})); const t=d?.choices?.[0]?.message?.content; if(!r.ok||!t) throw new Error("ai");
+  history.push({role:"user",content:q},{role:"assistant",content:t}); return clean(t);
+}
+async function ask(q){
+  if(chatBusy) return; say(q,true);
+  const s=q.toLowerCase(), place=placeFor(s);
+  // "breng me naar ...", "tp arcade", "ga naar contact": meteen teleporteren
+  if(place && /breng|ga naar|tp\b|teleport|naar de|naar het|take me|go to/.test(s)){ say(`Komt eraan! We gaan naar ${place[1]}.`); return teleport(place[0]); }
+  const tp=place?[{tp:place[0],l:place[1]}]:[];
+  const m=say("..."); chatBusy=true; chatIn.disabled=true;
+  try{ say([await askAI(q),...tp],false,m); }
+  catch(e){ const hit=RULES.find(([re])=>re.test(s)); const a=hit?(typeof hit[1]==="function"?hit[1]():hit[1]):"Ik kan nu even niet goed nadenken. Probeer het straks nog eens, of mail Sander: Sandervreij@gmail.com.";
+    say([a,...tp],false,m); }
+  finally{ chatBusy=false; chatIn.disabled=false; if(innerWidth>640) chatIn.focus(); }
+}
+$("#chatChips").innerHTML=[["Wie is Sander?"],["Wat kan ik hier doen?"],["Hoeveel punten heeft hij?"],...PLACES.filter(([id])=>["arcade","projecten","cv","contact","punten"].includes(id)).map(([id,n])=>["→ "+n,id])]
+  .map(([t,id])=>`<button type="button"${id?` class="tp" data-tp="${id}"`:""}>${t}</button>`).join("");
+$("#chatChips").onclick=e=>{ const b=e.target.closest("button"); if(!b) return; if(b.dataset.tp){ say(b.textContent,true); say("Hup, daar gaan we!"); teleport(b.dataset.tp); } else ask(b.textContent); };
+$("#chatForm").onsubmit=e=>{ e.preventDefault(); const q=chatIn.value.trim(); if(q){ chatIn.value=""; ask(q); } };
+function toggleChat(open){
+  chatOpen=open; chatBox.classList.toggle("open",open); buddyBtn.setAttribute("aria-expanded",open);
+  if(open){ Object.keys(K).forEach(k=>K[k]=0); if(!greeted){ greeted=true; say("Hoi, ik ben Bob! Vraag me iets over Sander, of zeg waar je heen wilt. Dan teleporteer ik je erheen."); } if(innerWidth>640) setTimeout(()=>chatIn.focus(),30); }
+  else renderer.domElement.focus();
+}
+buddyBtn.onclick=()=>toggleChat(!chatOpen);
+$("#chatClose").onclick=()=>toggleChat(false);
 
 /* ---------- de echte arcade (pygame via pygbag) ---------- */
 let arcadeOpen=false; const full=$("#arcadeFull");
@@ -759,6 +933,21 @@ function step(){
   coins.forEach(c=>{ if(!c.visible) return; c.rotation.y+=dt*2.5; c.position.y=c.userData.y+Math.sin(t*3+c.position.x)*.2;
     if(Math.hypot(c.position.x-p.x,c.position.y-(p.y+1.2),c.position.z-p.z)<2.2){ c.visible=false; got++; coinText(); coinHud.classList.remove("pop"); void coinHud.offsetWidth; coinHud.classList.add("pop"); if(got===coins.length) toast("Alle munten! Jij bent goed."); } });
   clouds.forEach((c,i)=>{ c.position.x+=dt*(.5+i%3*.3); if(c.position.x>130) c.position.x=-130; });
+  // Bob vliegt rechts achter je mee en kijkt naar je
+  { const bx=p.x-dx*1.6+dz*1.9, bz=p.z-dz*1.6-dx*1.9, by=p.y+3+Math.sin(t*2.2)*.25;
+    const k=1-Math.exp(-3*dt); buddy.position.x+=(bx-buddy.position.x)*k; buddy.position.z+=(bz-buddy.position.z)*k; buddy.position.y+=(by-buddy.position.y)*k;
+    if(buddy.position.distanceTo(p)>30) buddy.position.set(bx,by,bz);
+    const want=Math.atan2(camera.position.x-buddy.position.x,camera.position.z-buddy.position.z);
+    let d=want-buddy.rotation.y; d=Math.atan2(Math.sin(d),Math.cos(d)); buddy.rotation.y+=d*Math.min(1,dt*4);
+    bBody.rotation.z=Math.sin(t*1.7)*.08; bProp.rotation.y+=dt*12;
+    talkT=Math.max(0,talkT-dt); const blink=(t%3.2)<.12;
+    bEyes.forEach(e=>e.scale.y=blink?.15:(talkT>0?.6+Math.abs(Math.sin(t*14))*.6:1));
+    bLamp.material.emissiveIntensity=chatOpen?.6+Math.sin(t*8)*.5:.6;
+    // de knop boven Bob volgt hem over het scherm
+    const sp=buddy.position.clone(); sp.y+=1.9; sp.project(camera);
+    const show=!menuOpen&&!chatOpen&&!arcadeOpen&&sp.z<1&&Math.abs(sp.x)<1.1&&Math.abs(sp.y)<1.1;
+    buddyBtn.classList.toggle("hide",!show);
+    if(show){ const w=buddyBtn.offsetWidth, h=buddyBtn.offsetHeight; buddyBtn.style.transform=`translate(${Math.round((sp.x+1)/2*innerWidth-w/2)}px,${Math.round((1-sp.y)/2*innerHeight-h-6)}px)`; } }
   robotHead.rotation.y=Math.sin(t*.8)*.35; robotHead.position.y=3.8+Math.sin(t*2)*.08;
 
   // camera: van achter en boven, zoals een wereldkaart
