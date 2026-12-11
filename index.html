@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="nl">
+<html lang="nl" data-stijl="blauwdruk">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +11,7 @@
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Courier+Prime:wght@400;700&family=Caveat:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<script>(function(){var m=location.search.match(/[?&]stijl=(\w+)/);if(m)document.documentElement.setAttribute("data-stijl",m[1]);})();</script>
 <style>
   :root{
     --paper:#f2ecdf; --paper2:#e8e0cf; --ink:#1d1b20; --soft:#57525c; --line:#cfc5b1;
@@ -351,6 +352,47 @@
   .tilt{will-change:transform}
   .tilt .glare{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--gx,50%) var(--gy,50%),rgba(255,255,255,.55),transparent 55%);opacity:0;transition:opacity .3s;z-index:3;mix-blend-mode:soft-light}
   .tilt:hover .glare{opacity:1}
+  /* ---------- BLAUWDRUK: de site als bouwtekening, met papiertjes erop geplakt ---------- */
+  html[data-stijl=blauwdruk]{--paper:#1c4b8c;--paper2:#e8e0cf;--line:rgba(255,255,255,.28);--ink:#f3f7ff;--soft:#b8cbeb;--pink:#ff8a5c;
+    --night:#0d2449;--night2:#15305c;--night-line:#2d4c7d;--night-text:#eef3ff;--night-soft:#9fb4d8;--gold:#ffcf5a}
+  html[data-stijl=blauwdruk] body{position:relative;background-color:#1c4b8c;
+    background-image:linear-gradient(rgba(255,255,255,.17) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.17) 1px,transparent 1px),
+      linear-gradient(rgba(255,255,255,.06) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.06) 1px,transparent 1px);
+    background-size:130px 130px,130px 130px,26px 26px,26px 26px}
+  /* papier, briefjes en pop-ups houden donkere inkt */
+  html[data-stijl=blauwdruk] :is(.card,.pk-card,.photo,.modal,.contact-box,.sticky,.me-note,.bot-panel,.lang-pop,.toast,.facts,.step-detail,.cab-msg,.pk-bar,.feest-note,.btn:not(.ink)){--ink:#1d1b20;--soft:#57525c;--line:#cfc5b1;--pink:#e0407a;--paper:#f2ecdf;color:var(--ink)}
+  html[data-stijl=blauwdruk] .btn.ink{background:#ffcf5a;color:#1d1b20;border-color:#1d1b20;box-shadow:3px 4px 0 #0b1f40}
+  html[data-stijl=blauwdruk] .btn.ink:hover{box-shadow:4px 5px 0 #0b1f40}
+  html[data-stijl=blauwdruk] .btn:not(.ink){box-shadow:3px 4px 0 #0b1f40}
+  html[data-stijl=blauwdruk] nav{background:rgba(22,62,118,.9);border-bottom:2px dashed rgba(255,255,255,.55)}
+  html[data-stijl=blauwdruk] :is(.hl,.links a.on,.links .lang:hover,.links .lang[aria-expanded="true"]){color:#1d1b20}
+  html[data-stijl=blauwdruk] .links .lang:hover svg,html[data-stijl=blauwdruk] .links .lang[aria-expanded="true"] svg{color:#1d1b20}
+  html[data-stijl=blauwdruk] .filter.on{background:linear-gradient(transparent 80%,var(--hl) 80%)}
+  html[data-stijl=blauwdruk] .mail:hover{color:#e0407a}
+  html[data-stijl=blauwdruk] :is(.card,.pk-card,.contact-box,.photo,.sticky,.me-note){box-shadow:0 2px 3px rgba(0,0,0,.2),0 18px 30px -14px rgba(3,14,35,.75)}
+  html[data-stijl=blauwdruk] ::selection{background:#ffcf5a;color:#1d1b20}
+  /* liniaal langs de linkerkant */
+  html[data-stijl=blauwdruk] body::after{content:"";position:absolute;left:0;top:0;bottom:0;width:16px;pointer-events:none;border-right:1px solid rgba(255,255,255,.35);
+    background:linear-gradient(90deg,rgba(255,255,255,.55) 0 100%) 0 0/16px 1px repeat-y,linear-gradient(90deg,rgba(255,255,255,.4) 0 100%) 8px 0/8px 1px repeat-y;
+    background-image:repeating-linear-gradient(transparent 0 129px,rgba(255,255,255,.6) 129px 130px),repeating-linear-gradient(transparent 0 25px,rgba(255,255,255,.35) 25px 26px);
+    background-size:16px 100%,7px 100%;background-position:0 0,9px 0;background-repeat:no-repeat}
+  /* zaklamp: het raster licht op waar je muis is */
+  .bp-light{display:none}
+  html[data-stijl=blauwdruk] .bp-light{display:block;position:fixed;inset:0;pointer-events:none;z-index:-1;
+    background:radial-gradient(260px circle at var(--mx,-999px) var(--my,-999px),rgba(170,215,255,.16),transparent 70%)}
+  /* CAD-coordinaten rechtsonder */
+  .bp-xy{display:none}
+  @media (hover:hover) and (pointer:fine) and (min-width:900px){
+    html[data-stijl=blauwdruk] .bp-xy{display:block;position:fixed;right:14px;bottom:12px;z-index:40;pointer-events:none;font:12px var(--type);color:rgba(235,243,255,.8);background:rgba(13,36,73,.75);border:1px solid rgba(255,255,255,.35);padding:3px 8px;letter-spacing:.04em}
+  }
+  /* tekenhoofd (stempel van de tekening) in de footer */
+  .titleblock{display:none}
+  html[data-stijl=blauwdruk] footer .wrap{align-items:flex-end}
+  html[data-stijl=blauwdruk] .titleblock{display:grid;grid-template-columns:auto auto;font:12px/1.3 var(--type);color:#eaf2ff;border:2px solid rgba(255,255,255,.8);text-transform:uppercase;letter-spacing:.05em}
+  .titleblock span{padding:5px 10px;border:1px solid rgba(255,255,255,.45)}
+  .titleblock span:nth-child(odd){color:#9fb4d8}
+  .titleblock .big{grid-column:1/-1;font:700 15px var(--type);color:#fff;text-align:center;padding:7px 10px}
+  @media (max-width:640px){html[data-stijl=blauwdruk] body::after{display:none}}
 </style>
 </head>
 <body>
@@ -530,8 +572,10 @@
 <footer>
   <div class="wrap">
     <span>Sander Vreijling</span>
+    <div class="titleblock" aria-hidden="true"><span class="big">Portfolio &middot; S. Vreijling</span><span>Getekend</span><span>S. Vreijling</span><span>Schaal</span><span>1 : 1</span><span>Blad</span><span>1 / 1</span><span>Datum</span><span id="tbDate"></span></div>
   </div>
 </footer>
+<div class="bp-light" aria-hidden="true"></div><div class="bp-xy" aria-hidden="true">X 0000 &middot; Y 0000</div>
 
 <div class="modal-bg" id="modalBg"><div class="modal" id="modal" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
@@ -979,6 +1023,14 @@ const WEB3_KEY = "d7ef83e9-7530-4ae3-8572-d9076e0a39a9";
   document.querySelectorAll(".photo").forEach(c=>tilt(c,14));
   const pkObs=()=>document.querySelectorAll("#pkGrid .pk-card:not(.tilt)").forEach(c=>tilt(c,6));
   pkObs(); new MutationObserver(pkObs).observe($("#pkGrid"),{childList:true});
+})();
+/* ---------- blauwdruk: zaklamp, coordinaten en datum in het tekenhoofd ---------- */
+(() => {
+  const d=new Date(); const tb=$("#tbDate"); if(tb) tb.textContent=String(d.getDate()).padStart(2,"0")+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+d.getFullYear();
+  const xy=$(".bp-xy"), root=document.documentElement; let raf=0, ex=0, ey=0;
+  addEventListener("pointermove",e=>{ ex=e.clientX; ey=e.clientY; if(raf) return; raf=requestAnimationFrame(()=>{ raf=0;
+    root.style.setProperty("--mx",ex+"px"); root.style.setProperty("--my",ey+"px");
+    if(xy) xy.textContent="X "+String(Math.round(ex)).padStart(4,"0")+" \u00b7 Y "+String(Math.round(ey+scrollY)).padStart(4,"0")+" mm"; }); },{passive:true});
 })();
 </script>
 </body>
