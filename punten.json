@@ -1,0 +1,218 @@
+{
+ "bijgewerkt": "2026-12-11",
+ "jaren": [
+  {
+   "jaar": "Leerjaar 1",
+   "punten": 60.0,
+   "max": 60,
+   "vakken": [
+    {
+     "naam": "HTML",
+     "punten": 4,
+     "klaar": true
+    },
+    {
+     "naam": "Database Basisbegrippen",
+     "punten": 2,
+     "klaar": true
+    },
+    {
+     "naam": "Python Basis",
+     "punten": 4,
+     "klaar": true
+    },
+    {
+     "naam": "Python Verdieping",
+     "punten": 3,
+     "klaar": true
+    },
+    {
+     "naam": "Programmeren Basis",
+     "punten": 4,
+     "klaar": true
+    },
+    {
+     "naam": "Programmeren Gevorderd",
+     "punten": 5,
+     "klaar": true
+    },
+    {
+     "naam": "Webdevelopment",
+     "punten": 5,
+     "klaar": true
+    },
+    {
+     "naam": "Javascript",
+     "punten": 5,
+     "klaar": true
+    },
+    {
+     "naam": "SQL",
+     "punten": 5,
+     "klaar": true
+    },
+    {
+     "naam": "Versiebeheer",
+     "punten": 3,
+     "klaar": true
+    },
+    {
+     "naam": "Meester Project",
+     "punten": 5,
+     "klaar": true
+    },
+    {
+     "naam": "Keuzedeel 1: Digitale Vaardigheden",
+     "punten": 7,
+     "klaar": true
+    },
+    {
+     "naam": "Nederlands - COE",
+     "punten": 2,
+     "klaar": true
+    },
+    {
+     "naam": "Nederlands - Schrijven",
+     "punten": 1,
+     "klaar": true
+    },
+    {
+     "naam": "Rekenen - Algemeen",
+     "punten": 5,
+     "klaar": true
+    }
+   ]
+  },
+  {
+   "jaar": "Leerjaar 2",
+   "punten": 27.5,
+   "max": 60,
+   "vakken": [
+    {
+     "naam": "Normaliseren / Databaseontwerp",
+     "punten": 3,
+     "klaar": true
+    },
+    {
+     "naam": "Normaliseren 2",
+     "punten": 3,
+     "klaar": false
+    },
+    {
+     "naam": "Object Orientatie (OOP)",
+     "punten": 2,
+     "klaar": true
+    },
+    {
+     "naam": "Frameworks",
+     "punten": 2,
+     "klaar": true
+    },
+    {
+     "naam": "Front-end Development",
+     "punten": 3,
+     "klaar": true
+    },
+    {
+     "naam": "Vrije keuze",
+     "punten": 3,
+     "klaar": true
+    },
+    {
+     "naam": "Project 1",
+     "punten": 7,
+     "klaar": true
+    },
+    {
+     "naam": "Project 2",
+     "punten": 7,
+     "klaar": false
+    },
+    {
+     "naam": "Keuzedeel 2",
+     "punten": 7,
+     "klaar": true
+    },
+    {
+     "naam": "Loopbaan & Burgerschap",
+     "punten": 1,
+     "klaar": false
+    },
+    {
+     "naam": "Blokstage",
+     "punten": 20,
+     "klaar": false
+    },
+    {
+     "naam": "Nederlands - Spreken",
+     "punten": 1,
+     "klaar": false
+    },
+    {
+     "naam": "Nederlands - Gesprekken",
+     "punten": 1,
+     "klaar": false
+    }
+   ]
+  },
+  {
+   "jaar": "Leerjaar 3",
+   "punten": 18.0,
+   "max": 60,
+   "vakken": [
+    {
+     "naam": "Procesanalyse",
+     "punten": 5,
+     "klaar": false
+    },
+    {
+     "naam": "Security / Wet & Regelgeving",
+     "punten": 3,
+     "klaar": true
+    },
+    {
+     "naam": "Mobile Development",
+     "punten": 3,
+     "klaar": true
+    },
+    {
+     "naam": "Project 3",
+     "punten": 7,
+     "klaar": false
+    },
+    {
+     "naam": "Keuzedeel 3",
+     "punten": 7,
+     "klaar": true
+    },
+    {
+     "naam": "Eindstage",
+     "punten": 30,
+     "klaar": false
+    },
+    {
+     "naam": "Engels - COE",
+     "punten": 2,
+     "klaar": true
+    },
+    {
+     "naam": "Engels - Schrijven",
+     "punten": 1,
+     "klaar": true
+    },
+    {
+     "naam": "Engels - Spreken",
+     "punten": 1,
+     "klaar": true
+    },
+    {
+     "naam": "Engels - Gesprekken",
+     "punten": 1,
+     "klaar": true
+    }
+   ]
+  }
+ ],
+ "totaal": 105.5,
+ "max": 180
+}

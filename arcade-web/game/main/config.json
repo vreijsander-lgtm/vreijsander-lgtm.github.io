@@ -1,0 +1,8 @@
+{
+  "fullscreen": false,
+  "rotate": 0,
+  "player_name": "WEB",
+  "gpio_enabled": false,
+  "shared_scores": false,
+  "auto_update": false
+}

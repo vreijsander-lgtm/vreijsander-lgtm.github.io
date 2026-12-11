@@ -1,0 +1,4 @@
+.claude/
+arcade-web/game/build/
+__pycache__/
+*.log

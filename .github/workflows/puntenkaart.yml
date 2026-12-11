@@ -1,0 +1,23 @@
+# Werkt de puntenkaart op de site elke dag bij (als de site op GitHub staat).
+name: Puntenkaart bijwerken
+on:
+  schedule:
+    - cron: "0 5 * * *"   # elke dag om 05:00 UTC
+  workflow_dispatch:       # of met de hand via het Actions-tabblad
+permissions:
+  contents: write
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/update_punten.py
+      - name: Opslaan als er iets veranderd is
+        run: |
+          git config user.name "puntenkaart-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add punten.json
+          git diff --cached --quiet || { git commit -m "Puntenkaart bijgewerkt"; git push; }
