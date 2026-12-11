@@ -454,7 +454,7 @@
         <h3>School</h3>
         <div class="cv-row"><span class="yr">2025 - nu</span><div><b>Nova College, Beverwijk</b><p>MBO 4 Software Developer</p></div></div>
         <div class="cv-row"><span class="yr">2021 - 2025</span><div><b>Compaen, Zaandam</b><p>Theoretische leerweg</p></div></div>
-        <div class="cv-row"><span class="yr">2014 - 2021</span><div><b>De Golfbreker</b><p>Basisschool in Koog aan de Zaan</p></div></div>
+        <div class="cv-row"><span class="yr">2014 - 2021</span><div><b>De Golfbreker</b><p>Basisschool</p></div></div>
         <h3 style="margin-top:36px">Werk</h3>
         <div class="cv-row"><span class="yr">2023 - nu</span><div><b>Albert Heijn</b><p>Vakkenvullen, schoonmaken en achter de kassa. Klanten helpen hoort er ook bij.</p></div></div>
       </div>
@@ -517,7 +517,7 @@
 
 <footer>
   <div class="wrap">
-    <span>Sander Vreijling, Koog aan de Zaan</span>
+    <span>Sander Vreijling</span>
   </div>
 </footer>
 
@@ -729,7 +729,7 @@ showStep(0);
     [/\bai\b|claude|chatgpt/, () => ["Voor de arcade gebruikte hij Claude Code bij het programmeren. Het idee, de kast bouwen en het testen deed hij zelf.", go("arcade","Lees meer")]],
     [/contact|mail|bereik|vraag stellen|bericht/, () => ["Je kunt hem mailen op Sandervreij@gmail.com.", {href:"mailto:Sandervreij@gmail.com",l:"Stuur een mail"}]],
     [/github|code|repo/, () => ["Al zijn code staat op GitHub.", {href:"https://github.com/vreijsander-lgtm",l:"Naar GitHub",ext:1}]],
-    [/wie|sander|oud|leeftijd|woon|over hem/, () => ["Sander is 17 en woont in Koog aan de Zaan. Hij zit in zijn tweede jaar Software Development en is meestal bezig met games.", go("top","Naar boven")]],
+    [/wie|sander|oud|leeftijd|woon|over hem/, () => ["Sander is 17. Hij zit in zijn tweede jaar Software Development en is meestal bezig met games.", go("top","Naar boven")]],
     [/sport|hobby|vrije tijd/, () => ["Vroeger deed hij aan zwemmen, korfbal, tennis en badminton."]],
   ];
   const chips = ["Wie is Sander?","De arcade","Projecten","Puntenkaart","Contact"];
@@ -751,7 +751,7 @@ showStep(0);
     "ARCADE:\n"+txt("#arcade")+"\nHoe de arcade ontstond:\n"+steps.map(s=>`- ${s.h}: ${s.p} (${s.l.join("; ")})`).join("\n"),
     "PROJECTEN:\n"+projects.map(p=>`- ${p.t} (${p.yr}, ${p.lang}): ${p.s} ${p.d.join(". ")}. Links: ${p.links.map(([l,u])=>l+" "+new URL(u,location.href).href).join(", ")}`).join("\n"),
     "CV:\n"+txt("#cv"),
-    "CONTACT EN PERSOONLIJK (Sander wil dat je dit mag delen als ernaar gevraagd wordt):\n- E-mail: Sandervreij@gmail.com\n- Telefoon: 06 27123906\n- Adres: Guldenakker 48, 1541 VB Koog aan de Zaan\n- Geboren: 12 oktober 2009\n- GitHub: https://github.com/vreijsander-lgtm\n- Moedertaal Nederlands, spreekt ook goed Engels",
+    "CONTACT EN PERSOONLIJK (Sander wil dat je dit mag delen als ernaar gevraagd wordt):\n- E-mail: Sandervreij@gmail.com\n- Telefoon: 06 27123906\n- Geboren: 12 oktober 2009\n- GitHub: https://github.com/vreijsander-lgtm\n- Moedertaal Nederlands, spreekt ook goed Engels",
     "PROFIEL (uit zijn CV):\nEen enthousiaste en leergierige student Software Development aan het Nova College met een sterke interesse in programmeren en game design. Werkt graag zelfstandig, maar functioneert ook goed in een team. Heeft ervaring met front-end en back-end development. Is klantgericht, denkt in oplossingen en staat open voor feedback om zichzelf te verbeteren.\nInteresses: RPG-games, open world games en TCG (trading card games).\nSport vroeger: zwemmen (2012-2014), korfbal (2015-2018), tennis (2018-2020), badminton (2022-2023).\nOok geleerd: JSON, mobile development, cybersecurity, prompting en 3D-tekenen.",
   ].join("\n\n");
   const pkFacts = () => (window.pkData?.jaren||[]).map(y=>`${y.j}: ${String(y.got).replace(".",",")} van ${y.max} punten\n`+y.v.map(([n,pt,ok])=>`- ${n} (${String(pt).replace(".",",")} pt): ${ok?"afgetekend":"nog niet afgetekend"}`).join("\n")).join("\n");
@@ -775,7 +775,7 @@ Regels:
 - Gewone tekst: geen markdown, geen sterretjes, geen kopjes, geen emoji. Een korte opsomming mag met losse regels.
 - Praat over Sander in de derde persoon ("hij").
 - Over Sander zelf weet je ALLEEN wat hieronder staat. Staat iets er niet in, zeg dan vriendelijk dat je dat niet weet en dat de bezoeker hem kan mailen op Sandervreij@gmail.com. Verzin nooit iets over hem, ook niet als je ernaar gevraagd wordt.
-- Contactgegevens, adres en geboortedatum die hieronder staan mag je delen als iemand ernaar vraagt. Andere persoonlijke gegevens heb je niet.
+- De contactgegevens en geboortedatum die hieronder staan mag je delen als iemand ernaar vraagt. Waar Sander woont weet je NIET: vraagt iemand naar zijn adres of woonplaats, zeg dan vriendelijk dat je dat niet deelt. Andere persoonlijke gegevens heb je niet.
 - Puntenkaart nu: ${$("#pkTot").textContent} van de ${$("#pkMax").textContent} studiepunten.
 ${window.FEEST?`- Vandaag (12 oktober) is Sander jarig: hij wordt ${window.FEEST}! Wees extra feestelijk en vrolijk, en zeg dat bezoekers hem kunnen feliciteren.\n`:""}
 PUNTENKAART (van mijnpuntenkaart.nl, per leerjaar; per vak het aantal studiepunten en of het al is afgetekend):
