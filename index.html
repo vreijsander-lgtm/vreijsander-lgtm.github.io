@@ -903,7 +903,9 @@ ${FACTS}`;
   $("#feestNote").onclick=confetti;
   setTimeout(confetti,400);
 })();
-/* ---------- berichtformulier: verstuurd via FormSubmit (formsubmit.co) naar mijn mail ---------- */
+/* ---------- berichtformulier: verstuurd via Web3Forms (web3forms.com) naar mijn mail ---------- */
+// De access key is bedoeld om in de website te staan: hij kan alleen mail naar mij sturen.
+const WEB3_KEY = "";
 (() => {
   const f=$("#msgForm"), st=$("#mfStatus"), btn=$("#mfSend");
   const say=(t,c="")=>{ st.textContent=t; st.className="mf-status "+c; };
@@ -914,14 +916,15 @@ ${FACTS}`;
     const bad=f.querySelector(".bad");
     if(bad){ say("Vul alles goed in.","err"); bad.focus(); return; }
     if(f._honey.value) return; // spam-bot
+    if(!WEB3_KEY){ say("Het formulier is nog niet klaar. Mail Sander op Sandervreij@gmail.com.","err"); return; }
     btn.disabled=true; say("Versturen...");
+    const v=x=>$(x).value.trim();
     try{
-      const r=await fetch("https://formsubmit.co/ajax/Sandervreij@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
-        body:JSON.stringify({_subject:"Portfolio: "+$("#mfTitel").value.trim(),_template:"table",_captcha:"false",_replyto:$("#mfMail").value.trim(),
-          Naam:$("#mfNaam").value.trim(),"E-mail":$("#mfMail").value.trim(),Onderwerp:$("#mfTitel").value.trim(),Bericht:$("#mfTekst").value.trim()})});
+      const r=await fetch("https://api.web3forms.com/submit",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({access_key:WEB3_KEY,subject:"Portfolio: "+v("#mfTitel"),from_name:v("#mfNaam")+" (via portfolio)",replyto:v("#mfMail"),
+          Naam:v("#mfNaam"),"E-mail":v("#mfMail"),Onderwerp:v("#mfTitel"),Bericht:v("#mfTekst")})});
       const d=await r.json().catch(()=>({}));
-      if(r.ok && String(d.success)==="true"){ f.reset(); say("Verstuurd! Sander krijgt je bericht in zijn mail.","ok"); }
-      else if(/activat/i.test(d.message||"")){ say("Het formulier moet nog worden geactiveerd. Mail Sander voorlopig op Sandervreij@gmail.com.","err"); }
+      if(r.ok && d.success){ f.reset(); say("Verstuurd! Sander krijgt je bericht in zijn mail.","ok"); }
       else throw 0;
     }catch(err){ say("Versturen lukt nu niet. Probeer het later nog eens, of mail naar Sandervreij@gmail.com.","err"); }
     btn.disabled=false;
