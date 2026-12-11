@@ -374,15 +374,11 @@ function robot(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); scene.a
   add(new THREE.SphereGeometry(.3,10,8),0xff4f8b,0,2.1,0,head,{emissive:0xff2f6b,emissiveIntensity:.5});
   ob(x,y,z,2.5); return head; }
 
-function arcadeCab(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=-.4; scene.add(g);
-  add(B(3,5.6,2.4),0x2a2f86,0,2.8,0,g);
-  const scr=canvasTex(256,200,(c,w,h)=>{ c.fillStyle="#0b0d2a"; c.fillRect(0,0,w,h); c.textAlign="center"; c.fillStyle="#ffd23f"; c.font='800 40px "Bricolage Grotesque"'; c.fillText("ARCADE",w/2,92); c.fillStyle="#7cf29a"; c.font='700 18px "Atkinson Hyperlegible"'; c.fillText("ICT-ACADEMIE",w/2,46); c.fillStyle="#fff"; c.fillText("druk op E",w/2,150); });
-  const s=new THREE.Mesh(new THREE.PlaneGeometry(2.3,1.8),new THREE.MeshBasicMaterial({map:scr})); s.position.set(0,3.6,1.22); g.add(s);
-  add(B(3.2,.8,2.6),0xffd23f,0,5.8,.1,g,{emissive:0xffb000,emissiveIntensity:.4});
-  const panel=add(B(3,.4,1.2),0x1c1f5c,0,2.25,1.5,g); panel.rotation.x=.35;
-  add(new THREE.CylinderGeometry(.08,.08,.5,6),0x222222,-.6,2.6,1.45,g); add(new THREE.SphereGeometry(.2,10,8),0xff3b3b,-.6,2.85,1.45,g);
-  [[.3,0xff4f8b],[.75,0x3fb6ff],[1.2,0x7cf29a]].forEach(([bx,c])=>add(new THREE.CylinderGeometry(.14,.14,.12,10),c,bx,2.5,1.5,g));
-  ob(x,y,z,2.2); }
+// de arcadekast: het echte 3D-printmodel uit raspberry-arcade/cabinet (make_cabinet.py),
+// in Blender in elkaar gezet en gekleurd, met het startmenu op het scherm
+function arcadeCab(x,y,z){ const m=place("arcade-cabinet",x,y,z,25,-.4);
+  m.traverse(o=>{ if(o.isMesh&&o.material&&o.material.name==="screen"){ o.material.emissiveIntensity=.9; o.castShadow=false; } });
+  ob(x,y,z,2.8); }
 
 function books(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
   [[0xff5a36,0,0],[0x3fb6ff,.25,.35],[0xffd23f,-.15,-.3],[0x7cc35c,.1,.5]].forEach(([c,dx,r],i)=>{ const b=add(B(3.4,.7,2.4),c,dx,.35+i*.72,0,g); b.rotation.y=r; add(B(3.2,.6,2.2),0xfffaf0,dx+.12,.35+i*.72,.05,g).rotation.y=r; });
@@ -500,7 +496,7 @@ let puffI=0; function puff(x,y,z,s=1){ const p=puffs[puffI++%puffs.length]; p.li
 
 /* ---------- modellen: Kenney (CC0), in Blender klaargemaakt ---------- */
 const GL={}; const gltf=new GLTFLoader();
-await Promise.all(["trees-grass-trees-tall","trees-decoration-forest","cloud","coin","flag","grass","building-small-a","building-small-b","building-small-c","building-small-d","pavement-fountain"].map(async n=>{
+await Promise.all(["arcade-cabinet","trees-grass-trees-tall","trees-decoration-forest","cloud","coin","flag","grass","building-small-a","building-small-b","building-small-c","building-small-d","pavement-fountain"].map(async n=>{
   const g=await gltf.loadAsync("models/"+n+".glb"); g.scene.traverse(o=>{ if(o.isMesh){ o.castShadow=true; o.receiveShadow=true; } }); GL[n]=g.scene; }));
 function place(n,x,y,z,s,ry=0,parent=scene){ const m=GL[n].clone(true); m.position.set(x,y,z); m.scale.setScalar(s); m.rotation.y=ry; parent.add(m); return m; }
 const projTex=await Promise.all(PROJ.map(async p=>{
@@ -543,7 +539,7 @@ jumpPad(11.5,0,-9, 38,8,26);
 // west: over mij
 const robotHead=robot(-41,2,-4); zone("over",-35,2,2); label("Over mij",-41,9.4,-4);
 // oost: arcade
-arcadeCab(41,2,-4); zone("arcade",35,2,2); label("De arcade",41,10,-4);
+arcadeCab(41,2,-4); zone("arcade",35,2,2); label("De arcade",41,7.6,-4);
 // noord: projecten
 // Projecten: een toren van zwevende blokken. Spring steeds een stukje hoger;
 // op elke grote overloop staat een project (en daar kom je terug als je valt).
