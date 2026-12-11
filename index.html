@@ -17,7 +17,7 @@
   .hud{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:flex-start;padding:18px 20px;pointer-events:none;z-index:5}
   .brand b{display:block;font:800 26px/1 "Bricolage Grotesque",sans-serif;letter-spacing:-.02em;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.18)}
   .brand span{display:block;margin-top:6px;font-size:15px;color:#fff;opacity:.95;text-shadow:0 1px 0 rgba(0,0,0,.2)}
-  .hud-r{display:flex;flex-direction:column;align-items:flex-end;gap:10px}
+  .hud-r{margin-left:auto;display:flex;flex-direction:column;align-items:flex-end;gap:10px}
   .btn{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;font:700 15px "Atkinson Hyperlegible",sans-serif;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:999px;padding:9px 16px;text-decoration:none;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.18);transition:transform .12s}
   .btn:hover{transform:translateY(-2px)}
   .btn.go{background:var(--accent);color:#fff}
@@ -136,7 +136,6 @@
 <body>
 <div class="loader" id="loader"><b>Eilanden laden...</b></div>
 <div class="hud">
-  <div class="brand"><b>Sander Vreijling</b><span>fiets rond en bekijk mijn werk</span></div>
   <div class="hud-r"><button class="btn round" id="helpBtn" type="button" aria-label="Hoe werkt het?" title="Hoe werkt het?">?</button><div class="coins" id="coins"></div></div>
 </div>
 <div class="keys" id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><i>fietsen</i><kbd>Spatie</kbd><i>springen</i><kbd>E</kbd><i>menu</i></div>
