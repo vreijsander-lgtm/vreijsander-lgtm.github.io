@@ -3,8 +3,8 @@
 // Optioneel: zet een variabele MODEL om een ander Groq-model te kiezen.
 
 const ALLOWED = ["https://vreijsander-lgtm.github.io", "http://127.0.0.1:8765"];
-// Groq haalt soms modellen weg. Daarom kiest de Worker zelf een chatmodel uit de lijst van Groq.
-const PREFER = [/llama.*70b/, /llama-4/, /llama/, /qwen/, /kimi/, /gpt-oss-120b/, /gpt-oss/, /./];
+// Groq haalt soms modellen weg. Daarom kiest de Worker zelf een slim chatmodel uit de lijst van Groq (beste eerst).
+const PREFER = [/gpt-oss-120b/, /kimi-k2/, /llama.*70b/, /qwen3.*(32|27)b/, /llama-4-maverick/, /qwen/, /gpt-oss/];
 const SKIP = /whisper|tts|guard|embed|orpheus|playai|vision|audio|compound|safeguard/i;
 let picked = null;
 const bad = new Set(); // modellen waar dit account geen toegang toe heeft
@@ -30,7 +30,7 @@ export default {
       new Response(JSON.stringify(obj), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
     if (request.method === "OPTIONS") return new Response(null, { headers: cors });
-    if (request.method !== "POST") return reply({ error: "Alleen POST", versie: 3 }, 405);
+    if (request.method !== "POST") return reply({ error: "Alleen POST", versie: 4 }, 405);
     if (!ALLOWED.includes(origin)) return reply({ error: "Niet toegestaan" }, 403);
     if (!env.GROQ_KEY) return reply({ error: "GROQ_KEY ontbreekt" }, 500);
 
@@ -60,6 +60,6 @@ export default {
       if (!/model/i.test(last.error)) break; // geen modelprobleem: niet verder proberen
       bad.add(model); if (picked === model) picked = null;
     }
-    return reply({ error: last.error, tried, versie: 3 }, last.status === 429 ? 429 : 502);
+    return reply({ error: last.error, tried, versie: 4 }, last.status === 429 ? 429 : 502);
   },
 };
