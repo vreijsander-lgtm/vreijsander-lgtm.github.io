@@ -324,6 +324,21 @@
   .bot-btn .feest-hat{position:absolute;left:19px;top:-20px;width:26px;height:28px;pointer-events:none;transform:rotate(-12deg)}
   .bot-btn{position:relative}
   #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:300}
+  /* ---------- berichtformulier ---------- */
+  .msg-form{margin-top:44px;padding-top:30px;border-top:2px dashed var(--line);display:grid;gap:14px}
+  .msg-form h3{font:800 26px var(--head);margin:0 0 4px}
+  .mf-row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  @media (max-width:640px){.mf-row{grid-template-columns:1fr}}
+  .msg-form label{display:grid;gap:5px;font:700 15px var(--body)}
+  .msg-form input,.msg-form textarea{font:16px var(--body);color:var(--ink);padding:10px 12px;border:2px solid var(--ink);border-radius:6px;background:#fff;width:100%}
+  .msg-form textarea{resize:vertical;min-height:130px;line-height:1.5}
+  .msg-form input:focus,.msg-form textarea:focus{outline:none;box-shadow:3px 3px 0 var(--hl);border-color:var(--ink)}
+  .msg-form .bad{border-color:#c0392b;background:#fff5f3}
+  .mf-honey{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0}
+  .mf-foot{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:4px}
+  .mf-status{margin:0;font-size:15px;color:var(--soft)}
+  .mf-status.ok{color:#2f7d43;font-weight:700}
+  .mf-status.err{color:#c0392b;font-weight:700}
 </style>
 </head>
 <body>
@@ -481,6 +496,21 @@
         <button class="btn ink" id="copyMail" type="button">Kopieer mijn mail</button>
         <a class="btn" href="https://github.com/vreijsander-lgtm" target="_blank" rel="noopener">GitHub</a>
       </div>
+
+      <form class="msg-form" id="msgForm" novalidate>
+        <h3>Stuur een bericht</h3>
+        <div class="mf-row">
+          <label>Je naam<input name="naam" id="mfNaam" required maxlength="80" autocomplete="name"></label>
+          <label>Je e-mail<input name="email" id="mfMail" type="email" required maxlength="120" autocomplete="email"></label>
+        </div>
+        <label>Onderwerp<input name="onderwerp" id="mfTitel" required maxlength="120"></label>
+        <label>Bericht<textarea name="bericht" id="mfTekst" required maxlength="3000" rows="6"></textarea></label>
+        <input type="text" name="_honey" class="mf-honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="mf-foot">
+          <button class="btn ink" type="submit" id="mfSend">Versturen</button>
+          <p class="mf-status" id="mfStatus" role="status"></p>
+        </div>
+      </form>
     </div>
   </div>
 </section>
@@ -872,6 +902,31 @@ ${FACTS}`;
   }
   $("#feestNote").onclick=confetti;
   setTimeout(confetti,400);
+})();
+/* ---------- berichtformulier: verstuurd via FormSubmit (formsubmit.co) naar mijn mail ---------- */
+(() => {
+  const f=$("#msgForm"), st=$("#mfStatus"), btn=$("#mfSend");
+  const say=(t,c="")=>{ st.textContent=t; st.className="mf-status "+c; };
+  f.addEventListener("submit", async e => {
+    e.preventDefault();
+    const fields=[$("#mfNaam"),$("#mfMail"),$("#mfTitel"),$("#mfTekst")];
+    fields.forEach(x=>x.classList.toggle("bad",!x.value.trim()||(x.type==="email"&&!x.checkValidity())));
+    const bad=f.querySelector(".bad");
+    if(bad){ say("Vul alles goed in.","err"); bad.focus(); return; }
+    if(f._honey.value) return; // spam-bot
+    btn.disabled=true; say("Versturen...");
+    try{
+      const r=await fetch("https://formsubmit.co/ajax/Sandervreij@gmail.com",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},
+        body:JSON.stringify({_subject:"Portfolio: "+$("#mfTitel").value.trim(),_template:"table",_captcha:"false",_replyto:$("#mfMail").value.trim(),
+          Naam:$("#mfNaam").value.trim(),"E-mail":$("#mfMail").value.trim(),Onderwerp:$("#mfTitel").value.trim(),Bericht:$("#mfTekst").value.trim()})});
+      const d=await r.json().catch(()=>({}));
+      if(r.ok && String(d.success)==="true"){ f.reset(); say("Verstuurd! Sander krijgt je bericht in zijn mail.","ok"); }
+      else if(/activat/i.test(d.message||"")){ say("Het formulier moet nog worden geactiveerd. Mail Sander voorlopig op Sandervreij@gmail.com.","err"); }
+      else throw 0;
+    }catch(err){ say("Versturen lukt nu niet. Probeer het later nog eens, of mail naar Sandervreij@gmail.com.","err"); }
+    btn.disabled=false;
+  });
+  f.addEventListener("input", e => e.target.classList.remove("bad"));
 })();
 </script>
 </body>
