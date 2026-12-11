@@ -376,9 +376,33 @@ function robot(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); scene.a
 
 // de arcadekast: het echte 3D-printmodel uit raspberry-arcade/cabinet (make_cabinet.py),
 // in Blender in elkaar gezet en gekleurd, met het startmenu op het scherm
+// Het scherm is liggend, de screenshots staan rechtop: daarom tekenen we zelf een scherm
+// met de screenshot in het midden (goede verhouding) en de games om de beurt, zoals een demo-stand.
+const SHOTS=GAMES.map(g=>{ const i=new Image(); i.src="assets/"+g.img+".webp"; return {img:i,t:g.t}; });
+const scr={c:document.createElement("canvas"),tex:null,i:0,last:-1};
+scr.c.width=1024; scr.c.height=628;
+function drawScreen(t){
+  const g=scr.c.getContext("2d"), W=scr.c.width, H=scr.c.height, idx=Math.floor(t/3.5)%SHOTS.length, f=(t%3.5)/3.5, blink=Math.floor(t*2)%2;
+  const bg=g.createRadialGradient(W/2,H/2,50,W/2,H/2,W*.7); bg.addColorStop(0,"#1a1d5c"); bg.addColorStop(1,"#05061a"); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  const sh=SHOTS[idx], ih=H-40, iw=ih*300/532, ix=(W-iw)/2, iy=20;
+  g.globalAlpha=Math.min(1,f*8,(1-f)*8);
+  if(sh.img.complete&&sh.img.naturalWidth) g.drawImage(sh.img,ix,iy,iw,ih);
+  g.globalAlpha=1; g.strokeStyle="#ffd23f"; g.lineWidth=4; g.strokeRect(ix-2,iy-2,iw+4,ih+4);
+  g.textAlign="center"; const lx=ix/2, rx=W-ix/2;
+  g.fillStyle="#7cf29a"; g.font='700 30px "Atkinson Hyperlegible",sans-serif'; g.fillText("ICT-ACADEMIE",lx,H/2-70);
+  g.fillStyle="#ffd23f"; g.font='800 64px "Bricolage Grotesque",sans-serif'; g.fillText("ARCADE",lx,H/2);
+  g.fillStyle="#ffffff"; g.font='700 26px "Atkinson Hyperlegible",sans-serif'; g.fillText((idx+1)+" / "+SHOTS.length,lx,H/2+60);
+  g.fillStyle="#ff4f8b"; g.font='800 40px "Bricolage Grotesque",sans-serif'; wrap(g,sh.t.toUpperCase(),rx,H/2-50,ix-30,44);
+  if(blink){ g.fillStyle="#fff"; g.font='700 30px "Atkinson Hyperlegible",sans-serif'; g.fillText("DRUK OP E",rx,H/2+70); }
+  g.fillStyle="rgba(0,0,0,.18)"; for(let y=0;y<H;y+=4) g.fillRect(0,y,W,2);   // scanlines
+  scr.tex.needsUpdate=true; }
+function wrap(g,text,x,y,maxW,lh){ const words=text.split(" "); let line="", lines=[];
+  for(const w of words){ const tl=line?line+" "+w:w; if(g.measureText(tl).width>maxW&&line){ lines.push(line); line=w; } else line=tl; } lines.push(line);
+  lines.forEach((l,i)=>g.fillText(l,x,y+i*lh-(lines.length-1)*lh/2)); }
 function arcadeCab(x,y,z){ const m=place("arcade-cabinet",x,y,z,25,-.4);
-  m.traverse(o=>{ if(o.isMesh&&o.material&&o.material.name==="screen"){ o.material.emissiveIntensity=.9; o.castShadow=false; } });
-  ob(x,y,z,2.8); }
+  scr.tex=new THREE.CanvasTexture(scr.c); scr.tex.colorSpace=THREE.SRGBColorSpace; scr.tex.flipY=false; scr.tex.anisotropy=8;
+  m.traverse(o=>{ if(o.isMesh&&o.material&&o.material.name==="screen"){ o.material=new THREE.MeshBasicMaterial({map:scr.tex,toneMapped:false}); o.castShadow=false; } });
+  drawScreen(0); ob(x,y,z,2.8); }
 
 function books(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); scene.add(g);
   [[0xff5a36,0,0],[0x3fb6ff,.25,.35],[0xffd23f,-.15,-.3],[0x7cc35c,.1,.5]].forEach(([c,dx,r],i)=>{ const b=add(B(3.4,.7,2.4),c,dx,.35+i*.72,0,g); b.rotation.y=r; add(B(3.2,.6,2.2),0xfffaf0,dx+.12,.35+i*.72,.05,g).rotation.y=r; });
@@ -964,6 +988,7 @@ function step(){
   coins.forEach(c=>{ if(!c.visible) return; c.rotation.y+=dt*2.5; c.position.y=c.userData.y+Math.sin(t*3+c.position.x)*.2;
     if(Math.hypot(c.position.x-p.x,c.position.y-(p.y+1.2),c.position.z-p.z)<2.2){ c.visible=false; got++; coinText(); coinHud.classList.remove("pop"); void coinHud.offsetWidth; coinHud.classList.add("pop"); if(got===coins.length) toast("Alle munten! Jij bent goed."); } });
   clouds.forEach((c,i)=>{ c.position.x+=dt*(.5+i%3*.3); if(c.position.x>130) c.position.x=-130; });
+  if(Math.floor(t*10)!==scr.last){ scr.last=Math.floor(t*10); if(Math.hypot(p.x-41,p.z+4)<45) drawScreen(t); }
   robotHead.rotation.y=Math.sin(t*.8)*.35; robotHead.position.y=3.8+Math.sin(t*2)*.08;
 
   // camera: van achter en boven, zoals een wereldkaart
