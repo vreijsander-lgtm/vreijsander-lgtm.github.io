@@ -22,6 +22,12 @@
   .btn:hover{transform:translateY(-2px)}
   .btn.go{background:var(--accent);color:#fff}
   .btn.round{width:42px;height:42px;padding:0;justify-content:center;font-size:20px;border:0}
+  .year{position:fixed;left:50%;top:16px;z-index:5;transform:translate(-50%,-90px);transition:transform .35s cubic-bezier(.2,1.4,.4,1);background:var(--ink);color:#fff;border-radius:16px;padding:6px 18px 8px;text-align:center;pointer-events:none;box-shadow:0 4px 0 rgba(0,0,0,.2)}
+  .year.on{transform:translate(-50%,0)}
+  .year small{display:block;font:700 11px "Atkinson Hyperlegible";letter-spacing:.12em;color:var(--gold)}
+  .year b{display:block;font:800 26px/1.1 "Bricolage Grotesque";white-space:nowrap}
+  .year span{display:block;font-size:13px;opacity:.85;white-space:nowrap}
+  .year.pop b{animation:cpop .4s}
   .coins{background:var(--gold);color:var(--ink);font:700 15px "Atkinson Hyperlegible";padding:7px 14px;border-radius:999px;box-shadow:0 3px 0 rgba(0,0,0,.18)}
   .coins.pop{animation:cpop .35s}
   @keyframes cpop{50%{transform:scale(1.25)}}
@@ -140,6 +146,7 @@
 </div>
 <div class="keys" id="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd><i>fietsen</i><kbd>Spatie</kbd><i>springen</i><kbd>E</kbd><i>menu</i></div>
 <div class="prompt" id="prompt"><button class="btn go" id="promptBtn" type="button"></button></div>
+<div class="year" id="yearHud" aria-live="polite"><small>VERHAALMODUS</small><b id="yearTxt"></b><span id="yearSub"></span></div>
 <div class="toast" id="toast"></div>
 <div class="fade" id="fade"></div>
 <div class="touch" id="touch">
@@ -206,7 +213,7 @@ const INFO={
     ["Besturing",`<dl><dt><kbd>W</kbd> <kbd>S</kbd></dt><dd>trappen en remmen (of pijltjes)</dd><dt><kbd>A</kbd> <kbd>D</kbd></dt><dd>sturen</dd><dt><kbd>Spatie</kbd></dt><dd>springen</dd><dt><kbd>E</kbd></dt><dd>menu openen bij een vlag</dd><dt><kbd>T</kbd></dt><dd>praat met Bob (het robotje linksonder). Hij kan je ook teleporteren.</dd><dt>Rechtermuisknop</dt><dd>ingedrukt houden en bewegen om rond te kijken (telefoon: veeg over het scherm)</dd><dt>Scrollwiel</dt><dd>in- en uitzoomen, <kbd>C</kbd> zet de camera terug</dd><dt><kbd>R</kbd></dt><dd>terug naar de laatste plek waar je stond</dd><dt><kbd>Esc</kbd></dt><dd>menu sluiten</dd></dl>
       <p>Op je telefoon gebruik je de knoppen onderin.</p>`],
     ["Wat is dit?",`<p>Dit is mijn portfolio, maar dan als een wereld van zwevende eilanden. Op elk eiland staat een vlag. Fiets erheen, ga op de witte ring staan en druk op <kbd>E</kbd>: dan krijg je een klein menu met alles over dat onderwerp.</p>
-      <ul><li><b>West:</b> over mij, en verderop mijn CV</li><li><b>Oost:</b> de arcade (speelbaar!) en contact</li><li><b>Noord:</b> de projectentoren: spring steeds hoger, elk project staat op een eigen verdieping. Daarachter de puntenkaart.</li></ul>
+      <ul><li><b>West:</b> over mij, en verderop mijn CV</li><li><b>Oost:</b> de arcade (speelbaar!) en contact</li><li><b>Verder west:</b> de verhaalmodus: een tijdlijn van de dinotijd tot nu, die je omhoog rijdt</li><li><b>Noord:</b> de projectentoren: spring steeds hoger, elk project staat op een eigen verdieping. Daarachter de puntenkaart.</li></ul>
       <p>Pas op: val je van een eiland, dan begin je weer helemaal bij de start. Bob kan je wel snel terug teleporteren.</p>`],
     ["Geheimen",`<p>Er liggen gouden munten verstopt. Sommige liggen op de weg, andere moet je met een sprong pakken.</p>
       <ul><li>De gele springplank op dit eiland schiet je naar een eiland in de lucht.</li><li>Het platform aan de zuidkant vaart heen en weer.</li><li>Achter de puntenkaart moet je over een gat springen. Neem een aanloop!</li><li>Klim helemaal naar de top van de projectentoren. Val je eraf, dan begin je weer bij de start!</li></ul>`],
@@ -553,6 +560,146 @@ road(-4,4,-65,-50,3,0,"z");         // projecten -> puntenkaart
 road(35,41,10,20,2,8,"z");          // arcade -> wolkeneiland (steil!)
 mover(0,0,27,8,8,"z",17,38,7);      // start <-> zuideiland
 
+/* =====================================================================
+   VERHAALMODUS: een tijdlijn die omhoog gaat. Begin bij de dino's en rij
+   via hellingen naar boven, door Sanders leven en zijn projecten, tot nu.
+   (datums uit zijn CV, de git-geschiedenis van zijn repo's en zijn projectverslag)
+   ===================================================================== */
+const RING=[[-80,0],[-80,30],[-110,30],[-140,30],[-140,0],[-140,-30],[-110,-30],[-80,-30]];
+const campAnim=[];
+const GLOW=(c,i=.5)=>({emissive:c,emissiveIntensity:i});
+function screenProp(x,y,z,tex,w=3.2,h=2,kind="monitor",ry=0){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=ry; scene.add(g);
+  if(kind==="phone"){ add(B(w+.3,h+.3,.35),0x1d1b24,0,h/2+.4,0,g); add(B(.6,.4,.6),0x1d1b24,0,.2,0,g); }
+  else { add(B(.3,1.2,.3),0x333333,0,.6,0,g); add(B(1.4,.15,.9),0x333333,0,.07,0,g); add(B(w+.3,h+.3,.25),0x1d1b24,0,1.2+h/2,0,g); }
+  const s=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex,toneMapped:false})); s.position.set(0,(kind==="phone"?.4:1.2)+h/2,kind==="phone"?.18:.13); g.add(s);
+  ob(x,y,z,Math.max(.8,w/2.6)); return g; }
+const imgTex=src=>{ const t=new THREE.TextureLoader().load(src); t.colorSpace=THREE.SRGBColorSpace; t.anisotropy=8; return t; };
+function textTex(w,h,bg,lines){ return canvasTex(w,h,(g,W,H)=>{ g.fillStyle=bg; g.fillRect(0,0,W,H); g.textAlign="center"; lines.forEach(([t,f,c,y])=>{ g.font=f; g.fillStyle=c; g.fillText(t,W/2,y); }); }); }
+
+const LEVELS=[
+ {y:"66.000.000 v.Chr.",sub:"de dinotijd",t:"Hier begint het verhaal",p:"Lang voordat er computers waren: geen Python, geen pygame, alleen dino's. Rij de helling op en reis omhoog door de tijd, tot aan nu. Elk eiland is een stukje van Sanders verhaal.",
+  build(A,B){ dino(A[0],A[1],A[2]); longneck(B[0],B[1],B[2]); volcano(A[0]-1,A[1],A[2]-.5); [[0,0],[.8,.3],[.3,.9]].forEach(([dx,dz])=>prop(add(new THREE.SphereGeometry(.45,10,8),0xf3ead2,B[0]+2.5+dx,B[1]+.5,B[2]-2+dz),.45,.5,1.3)); }},
+ {y:"2009",sub:"12 oktober",t:"Sander wordt geboren",p:"Op 12 oktober 2009 wordt Sander geboren. Elk jaar op die dag krijgt het hulpje op zijn site een feesthoedje.",
+  build(A,B){ cake(A[0],A[1],A[2]); balloons(B[0],B[1],B[2]); }},
+ {y:"2012 – 2020",sub:"sport",t:"Sporten",p:"Zwemmen (2012-2014), korfbal (2015-2018) en tennis (2018-2020). Later kwam er ook nog badminton bij (2022-2023).",
+  build(A,B){ korf(A[0],A[1],A[2]); tennis(B[0],B[1],B[2]); }},
+ {y:"2014",sub:"basisschool",t:"De Golfbreker",p:"Sander zit tot 2021 op basisschool De Golfbreker. Rekenen, lezen en de eerste keer achter een computer.",
+  build(A,B){ place("building-small-a",A[0],A[1],A[2],4,0); ob(A[0],A[1],A[2],2.4); screenProp(B[0],B[1],B[2],textTex(512,320,"#244a2a",[["1 + 1 = 2",'700 80px "Atkinson Hyperlegible"',"#f4f1e6",150],["De Golfbreker",'700 44px "Atkinson Hyperlegible"',"#cfe8c0",250]])); }},
+ {y:"2021",sub:"middelbare school",t:"Compaen, Zaandam",p:"Van 2021 tot 2025 zit Sander op Compaen in Zaandam, theoretische leerweg. Daarna kiest hij voor software development.",
+  build(A,B){ place("building-small-b",A[0],A[1],A[2],4,0); ob(A[0],A[1],A[2],2.4); diploma(B[0],B[1],B[2]); }},
+ {y:"2023",sub:"bijbaan",t:"Albert Heijn",p:"Sinds 2023 werkt Sander bij Albert Heijn: vakkenvullen, schoonmaken en achter de kassa. Klanten helpen hoort er ook bij.",
+  build(A,B){ shelf(A[0],A[1],A[2]); cart(B[0],B[1],B[2]); }},
+ {y:"2025",sub:"Nova College",t:"Software Developer",p:"In 2025 begint Sander aan MBO 4 Software Developer op het Nova College in Beverwijk. Python, C#, JavaScript, PHP, SQL: hier gaat het echt beginnen.",
+  build(A,B){ laptop(A[0],A[1],A[2]); place("building-small-d",B[0],B[1],B[2],4,0); ob(B[0],B[1],B[2],2.4); }},
+ {y:"mei 2026",sub:"13 mei",t:"De Zelda-app",p:"Op 13 mei 2026 begint Sander aan zijn eerste mobiele app, in Java: een compendium waarin je door alles uit Zelda bladert.",
+  build(A,B){ screenProp(A[0],A[1],A[2],imgTex("img/projecten/zelda.jpg"),2,3.4,"phone"); screenProp(B[0],B[1],B[2],textTex(512,320,"#1d1b24",[["Java",'800 90px "Bricolage Grotesque"',"#ffb347",170],["Android",'700 40px "Atkinson Hyperlegible"',"#7cf29a",250]]),2.6,1.6); }},
+ {y:"juni 2026",sub:"5 juni",t:"OOP in C#",p:"Op 5 juni 2026 staat OOP op GitHub: een consoleprogramma in C# met klassen, overerving en interfaces.",
+  build(A,B){ screenProp(A[0],A[1],A[2],imgTex("img/projecten/oop.jpg")); screenProp(B[0],B[1],B[2],textTex(512,320,"#12121a",[["class Game : IPlay",'700 40px monospace',"#7cf29a",130],["{ ... }",'700 40px monospace',"#9fd8ff",200]]),2.6,1.6); }},
+ {y:"september 2026",sub:"4 en 14 september",t:"Godot en Frameworks",p:"Op 4 september 2026 begint de top-down game in Godot (GDScript), voor het gameproject. Op 14 september volgt Frameworks: een Pokédex in Django.",
+  build(A,B){ screenProp(A[0],A[1],A[2],imgTex("img/projecten/godot.jpg")); screenProp(B[0],B[1],B[2],imgTex("img/projecten/frameworks.jpg")); }},
+ {y:"september 2026",sub:"28 september",t:"The Binding of Sander",p:"Op 28 september 2026 begint Sander aan een mod voor The Binding of Isaac, in Lua. Hij komt op de Steam Workshop.",
+  build(A,B){ screenProp(A[0],A[1],A[2],projTex[1]); prop(add(new THREE.SphereGeometry(.7,10,8),0xd94a4a,B[0],B[1]+.7,B[2]),.7,.7,1); }},
+ {y:"najaar 2026",sub:"de arcade begint",t:"Arcade stap 1: Tetris",p:"Het begon met één game: Tetris, in Python met pygame. Eerst op de pc getest, daarna op een Raspberry Pi met een staand scherm.",
+  build(A,B){ tetris(A[0],A[1],A[2]); screenProp(B[0],B[1],B[2],imgTex("assets/tetris.webp"),1.5,2.66); }},
+ {y:"najaar 2026",sub:"menu erbij",t:"Arcade stap 2: een menu",p:"Er komt een startscherm om een game en een modus te kiezen. Daarna komen Space Shooter, Pulsar en Star Toss erbij. Elke game krijgt een eigen map, gedeelde code gaat naar main/.",
+  build(A,B){ screenProp(A[0],A[1],A[2],imgTex("assets/menu.webp"),1.6,2.84); [["shooter",-1.3],["pulsar",0],["startoss",1.3]].forEach(([n,dx])=>screenProp(B[0]+dx,B[1],B[2],imgTex("assets/"+n+".webp"),.9,1.6)); }},
+ {y:"najaar 2026",sub:"stick en knoppen",t:"Arcade stap 3: besturing",p:"Een echte arcadestick en twee knoppen op de GPIO-pinnen van de Pi. Elke game gebruikt dezelfde knoppen, en het toetsenbord werkt ook. Rij maar eens over de knoppen!",
+  build(A,B){ bigStick(A[0],A[1],A[2]); bigButtons(B[0],B[1],B[2]); }},
+ {y:"19 november 2026",sub:"eerste commit",t:"Op GitHub: multiplayer en updaten",p:"Op 19 november 2026 gaat alles op GitHub: alle games, highscores (top 10 per modus), multiplayer tussen kasten (vinden via UDP, spelen via TCP) en de tool waarmee elke Pi zichzelf bijwerkt vanaf GitHub.",
+  build(A,B){ network(A[0],A[1],A[2]); scoreboard(B[0],B[1],B[2]); }},
+ {y:"24 november 2026",sub:"de kast",t:"De 3D-geprinte kast",p:"Op 24 november begint het ontwerp van de kast, in Python (make_cabinet.py), en wordt hij 3D-geprint. In de week van 19 tot 27 november maakt Sander 54 commits, de meeste op 24 november.",
+  build(A,B){ const m=place("arcade-cabinet",A[0],A[1],A[2],16,-.3); ob(A[0],A[1],A[2],2); screenProp(B[0],B[1],B[2],textTex(512,320,"#1d1b24",[["54",'800 130px "Bricolage Grotesque"',"#ffd23f",170],["commits in één week",'700 38px "Atkinson Hyperlegible"',"#fff",250]]),2.6,1.6); }},
+ {y:"27 november 2026",sub:"MORE GAMES",t:"Games van anderen",p:"Vanaf 27 november kunnen andere studenten een game insturen via GitHub. Een automatische test kijkt of hij veilig is. Op 30 november komt Hoger-Lager van Finn Blokker binnen, op 8 december Night Hop van Johan.",
+  build(A,B){ cards(A[0],A[1],A[2]); screenProp(B[0],B[1],B[2],imgTex("assets/moregames.webp"),1.5,2.66); }},
+ {y:"8 december 2026",sub:"het verslag",t:"Klaar voor de presentatie",p:"Op 8 december is het projectverslag af: requirements, diagrammen, een database-ontwerp en wat Sander de volgende keer anders doet (het ontwerp eerder maken).",
+  build(A,B){ screenProp(A[0],A[1],A[2],textTex(512,320,"#fffaf1",[["Project 3",'700 44px "Atkinson Hyperlegible"',"#ff5a36",90],["ICT-Academie",'800 56px "Bricolage Grotesque"',"#1d1b24",165],["Arcade",'800 56px "Bricolage Grotesque"',"#1d1b24",230]]),2.4,1.5); books(B[0],B[1],B[2]); }},
+ {y:"11 december 2026",sub:"09:57 - 16:47",t:"Deze website",p:"Om 09:57 staat Sanders portfolio online als gewone website. Om 13:53 wordt het een 3D-eiland met een auto, en om 16:47 een wereld van zwevende eilanden waar je op een fiets rondrijdt. Met Bob, munten en deze verhaalmodus.",
+  build(A,B){ screenProp(A[0]-1.6,A[1],A[2],textTex(512,320,"#f2ecdf",[["09:57",'800 70px "Bricolage Grotesque"',"#1d1b24",130],["gewone site",'700 40px "Atkinson Hyperlegible"',"#555",210]]),2,1.25); screenProp(A[0]+1.6,A[1],A[2],textTex(512,320,"#5fb6ff",[["13:53",'800 70px "Bricolage Grotesque"',"#fff",130],["3D-eiland",'700 40px "Atkinson Hyperlegible"',"#fff",210]]),2,1.25); trophy(B[0],B[1],B[2]); }},
+];
+const CAMP_COINS=[];
+const campLevels=[];
+LEVELS.forEach((L,i)=>{
+  const [cx,cz]=RING[i%8], y=2+3*i, id="tl"+i;
+  const p={x0:cx-8,x1:cx+8,z0:cz-8,z1:cz+8,y0:y,y1:y,thick:3,safe:true}; plats.push(p);
+  const era=i===0?0x6fae4a:i<7?0x8ccf62:0x9bd46e;
+  add(B(16,.9,16),era,cx,y-.45,cz); add(B(15.4,1.4,15.4),i===0?0x8a5a36:0xc98b52,cx,y-1.6,cz).castShadow=false;
+  for(let k=0;k<4;k++){ const c=add(new THREE.ConeGeometry(1.6+rnd(),2.5+rnd()*2,5),0x9a6440,cx+(rnd()-.5)*10,y-3.6-rnd(),cz+(rnd()-.5)*10); c.rotation.x=Math.PI; c.castShadow=false; }
+  // jaartal op een bord achterin
+  signBoard(cx-4.6,y,cz-5.6,5.6,2.2,(g,w,h)=>{ g.fillStyle=i===0?"#3d2a1a":"#1d1b24"; g.fillRect(0,0,w,h); g.textAlign="center"; g.fillStyle="#ffd23f"; g.font='800 '+(L.y.length>12?66:96)+'px "Bricolage Grotesque"'; g.fillText(L.y,w/2,h/2+18); g.fillStyle="#fff"; g.font='700 34px "Atkinson Hyperlegible"'; g.fillText(L.sub,w/2,h-26); });
+  label(L.t.length>22?L.t.slice(0,21)+"…":L.t,cx-4.6,y+6.6,cz-5.6);
+  zone(id,cx+4.6,y,cz+4.6);
+  L.build([cx+5,y,cz-5],[cx-5,y,cz+5]);
+  INFO[id]={tag:"Verhaalmodus · "+L.y,label:L.t,tabs:[["Verhaal",`<p><b>${L.y}</b> · ${L.sub}</p><p>${L.p}</p>${i<LEVELS.length-1?`<p style="color:var(--soft);font-size:14px">Rij verder omhoog: volgende is <b>${LEVELS[i+1].y}</b>.</p>`:`<p style="color:var(--soft);font-size:14px">Dit is nu. Rij door de groene ring om terug te gaan naar de start.</p>`}`]]};
+  campLevels.push({i,cx,cz,y,L});
+  if(i<LEVELS.length-1){ // helling naar het volgende jaar
+    const [nx,nz]=RING[(i+1)%8], ny=y+3;
+    if(nz===cz){ if(nx<cx) road(nx+8,cx-8,cz-3.5,cz+3.5,ny,y,"x"); else road(cx+8,nx-8,cz-3.5,cz+3.5,y,ny,"x"); }
+    else { if(nz<cz) road(cx-3.5,cx+3.5,nz+8,cz-8,ny,y,"z"); else road(cx-3.5,cx+3.5,cz+8,nz-8,y,ny,"z"); }
+    if(i%2===1) CAMP_COINS.push([(cx+nx)/2,y+1.5+3.6,(cz+nz)/2]);
+  }
+});
+road(-72,-48,-3.5,3.5,2,2,"x");     // over mij -> verhaalmodus
+label("Verhaalmodus →",-60,5.4,0);
+const CAMP_START={x:-78,y:2,z:0,h:Math.PI/2};
+// portaal bovenaan: terug naar de start
+const LAST=campLevels[campLevels.length-1];
+const portal=new THREE.Mesh(new THREE.TorusGeometry(2,.3,10,32),mat(0x7cf29a,GLOW(0x2fd46a,.9))); portal.position.set(LAST.cx-5.5,LAST.y+2.4,LAST.cz); scene.add(portal);
+campAnim.push((t,dt,p)=>{ portal.rotation.y+=dt; if(Math.hypot(p.x-portal.position.x,p.z-portal.position.z)<2&&Math.abs(p.y-LAST.y)<1.5){ toast("Terug naar het begin!"); teleport("help"); } });
+
+/* --- de dingen op de eilanden --- */
+function dino(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=-.6; scene.add(g); const G=0x5fa84a;
+  add(B(1.8,1.6,3),G,0,2.4,0,g); const tail=add(B(.9,.8,2.6),G,0,2.3,2.4,g); tail.rotation.x=-.25;
+  const head=new THREE.Group(); head.position.set(0,3.6,-1.8); g.add(head); add(B(1.3,1.1,1.8),G,0,0,-.4,head); add(B(1.1,.3,1.4),0x4d8f3b,0,-.6,-.5,head);
+  for(const s of[-1,1]){ add(B(.15,.15,.05),0x111111,s*.66,.25,-.6,head); add(B(.5,1.6,.6),G,s*.6,.8,.4,g); add(B(.7,.2,.9),G,s*.6,.1,.2,g); add(B(.2,.6,.2),G,s*.55,2.2,-1.5,g); }
+  for(let i=0;i<5;i++) add(B(.1,.18,.1),0xffffff,-.4+i*.2,-.42,-1.2,head);
+  campAnim.push(t=>{ head.rotation.x=Math.sin(t*1.5)*.15; tail.rotation.y=Math.sin(t*2)*.25; }); ob(x,y,z,1.8); }
+function longneck(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=.8; scene.add(g); const C=0x7c9fd1;
+  add(B(2.2,1.6,3.2),C,0,2,0,g); for(const sx of[-1,1]) for(const sz of[-1,1]) add(B(.5,1.4,.5),C,sx*.7,.7,sz*1.1,g);
+  const n=add(new THREE.CylinderGeometry(.3,.45,3.6,8),C,0,4,-2,g); n.rotation.x=-.6; add(B(.7,.5,1),C,0,5.5,-3.1,g); add(B(.5,.5,2.4),C,0,1.9,2.5,g).rotation.x=.3; ob(x,y,z,1.9); }
+function volcano(x,y,z){ const v=add(new THREE.ConeGeometry(1.6,2.6,7),0x6b4a33,x+2.6,y+1.3,z+2.2); add(new THREE.CylinderGeometry(.5,.6,.25,7),0xff5a1a,x+2.6,y+2.55,z+2.2,scene,GLOW(0xff3300,1));
+  campAnim.push(t=>{ if(Math.random()<.04) puff(x+2.6,y+2.6,z+2.2,.8); }); ob(x+2.6,y,z+2.2,1.4); }
+function cake(x,y,z){ add(new THREE.CylinderGeometry(1.8,1.8,1,20),0xfff1f5,x,y+.5,z); add(new THREE.CylinderGeometry(1.4,1.4,.9,20),0xff8fb3,x,y+1.45,z); add(new THREE.CylinderGeometry(1,1,.8,20),0xfff1f5,x,y+2.3,z);
+  for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; add(B(.12,.6,.12),0x3fb6ff,x+Math.cos(a)*.6,y+3,z+Math.sin(a)*.6); add(new THREE.SphereGeometry(.1,6,5),0xffd23f,x+Math.cos(a)*.6,y+3.4,z+Math.sin(a)*.6,scene,GLOW(0xffa000,1)); } ob(x,y,z,1.9); }
+function balloons(x,y,z){ [[0xff4f8b,0,0],[0x3fb6ff,.9,.4],[0xffd23f,-.7,.6],[0x7cf29a,.3,-.8]].forEach(([c,dx,dz],i)=>{ const g=new THREE.Group(); g.position.set(x+dx,y,z+dz); scene.add(g);
+  add(new THREE.CylinderGeometry(.02,.02,3,4),0xeeeeee,0,1.5,0,g); const b=add(new THREE.SphereGeometry(.55,12,10),c,0,3.4,0,g); b.scale.y=1.2; prop(g,.4,0,1.5);
+  campAnim.push(t=>{ b.position.y=3.4+Math.sin(t*1.3+i)*.15; }); }); }
+function korf(x,y,z){ add(new THREE.CylinderGeometry(.12,.12,4.4,8),0xdddddd,x,y+2.2,z); const k=add(new THREE.CylinderGeometry(.5,.4,.6,12,1,true),0xffd23f,x,y+4.3,z+.45); k.material.side=THREE.DoubleSide; ob(x,y,z,.4);
+  prop(add(new THREE.SphereGeometry(.35,10,8),0xff8a2a,x+1.2,y+.35,z+.8),.35,.35,1.6); }
+function tennis(x,y,z){ add(B(4,.9,.06),0xffffff,x,y+.6,z,scene,{transparent:true,opacity:.7}); add(B(.12,1.1,.12),0x333333,x-2,y+.55,z); add(B(.12,1.1,.12),0x333333,x+2,y+.55,z); ob(x-1,y,z,.5); ob(x+1,y,z,.5);
+  for(let i=0;i<3;i++) prop(add(new THREE.SphereGeometry(.16,8,6),0xd8f23a,x-1+i,y+.16,z+1.2),.2,.16,1.8);
+  const pool=add(B(2.6,.15,1.6),0x3fb6ff,x,y+.06,z-1.6,scene,{transparent:true,opacity:.8}); pool.receiveShadow=true; }
+function diploma(x,y,z){ const d=add(new THREE.CylinderGeometry(.35,.35,2.6,12),0xfffaf0,x,y+.4,z); d.rotation.z=Math.PI/2; add(new THREE.CylinderGeometry(.38,.38,.3,12),0xff5a36,x,y+.4,z).rotation.z=Math.PI/2; prop(d,.6,.4,1.2); }
+function shelf(x,y,z){ add(B(3.6,2.6,1),0x00a0e2,x,y+1.3,z); const cols=[0xff5a36,0xffd23f,0x7cc35c,0xffffff,0xc58cff];
+  for(let r=0;r<3;r++) for(let c=0;c<5;c++) add(B(.5,.55,.4),cols[(r+c)%5],x-1.4+c*.7,y+.5+r*.8,z+.6); ob(x,y,z,1.8); }
+function cart(x,y,z){ const g=new THREE.Group(); g.position.set(x,y,z); g.rotation.y=.5; scene.add(g);
+  add(B(1.6,.9,1),0xcfd3d8,0,1.1,0,g,{metalness:.5,roughness:.4}); add(B(.08,.7,1),0x999999,-.85,1.5,0,g); for(const sx of[-.6,.6]) for(const sz of[-.4,.4]) add(new THREE.SphereGeometry(.12,6,5),0x222222,sx,.12,sz,g);
+  add(B(.06,.6,.06),0x999999,.6,.45,0,g); add(B(.06,.6,.06),0x999999,-.6,.45,0,g); prop(g,.9,0,.9); }
+function laptop(x,y,z){ add(B(2.6,1,1.4),0x8a5a36,x,y+.5,z); add(B(1.6,.08,1),0x333333,x,y+1.04,z+.1);
+  const sc=new THREE.Mesh(new THREE.PlaneGeometry(1.5,.95),new THREE.MeshBasicMaterial({map:textTex(512,320,"#12121a",[["def hallo():",'700 40px monospace',"#7cf29a",90],["  print('Nova!')",'700 40px monospace',"#9fd8ff",160],[">>> _",'700 40px monospace',"#ffd23f",240]]),toneMapped:false}));
+  sc.position.set(x,y+1.55,z-.42); sc.rotation.x=-.2; scene.add(sc); add(B(1.6,1.05,.05),0x333333,x,y+1.55,z-.46).rotation.x=-.2; ob(x,y,z,1.4); }
+function tetris(x,y,z){ const shapes=[[[0,0],[1,0],[2,0],[3,0]],[[0,0],[1,0],[0,1],[1,1]],[[0,0],[1,0],[2,0],[1,1]],[[0,0],[1,0],[1,1],[2,1]],[[0,0],[0,1],[1,1],[2,1]]];
+  const cols=[0x3fd0ff,0xffd23f,0xc58cff,0x7cf29a,0xff8a5c];
+  // een paar blokken liggen al, en er valt er steeds een nieuwe
+  [[0,0],[1,0],[2,0],[3,0],[0,1],[3,1]].forEach(([a,b],i)=>add(B(.58,.58,.58),cols[i%5],x-1+a*.6,y+.29+b*.6,z));
+  const g=new THREE.Group(); scene.add(g); let k=0, t0=0;
+  function next(t){ while(g.children.length) g.remove(g.children[0]); const sh=shapes[k%5]; sh.forEach(([a,b])=>add(B(.58,.58,.58),cols[k%5],a*.6,b*.6,0,g,GLOW(cols[k%5],.25))); k++; t0=t; }
+  next(0); campAnim.push(t=>{ const f=t-t0; g.position.set(x-.4,y+7-f*1.8,z); g.rotation.z=Math.floor(f)%4*Math.PI/2; if(f>3) next(t); }); ob(x+.2,y,z,1.4); }
+function bigStick(x,y,z){ add(new THREE.CylinderGeometry(1.2,1.4,.5,16),0x1d1b24,x,y+.25,z); const st=new THREE.Group(); st.position.set(x,y+.5,z); scene.add(st);
+  add(new THREE.CylinderGeometry(.18,.18,2,10),0x333333,0,1,0,st); add(new THREE.SphereGeometry(.7,16,12),0xff3b3b,0,2.2,0,st);
+  campAnim.push(t=>{ st.rotation.z=Math.sin(t*1.7)*.35; st.rotation.x=Math.cos(t*1.3)*.25; }); ob(x,y,z,1.2); }
+function bigButtons(x,y,z){ [[0xff4f8b,-1.3],[0x3fb6ff,1.3]].forEach(([c,dx])=>{ add(new THREE.CylinderGeometry(1.1,1.1,.3,20),0x1d1b24,x+dx,y+.15,z);
+  const top=add(new THREE.CylinderGeometry(.85,.85,.5,20),c,x+dx,y+.5,z,scene,GLOW(c,.2));
+  campAnim.push((t,dt,p)=>{ const on=Math.hypot(p.x-(x+dx),p.z-z)<1.2&&Math.abs(p.y-y)<1; top.position.y+=((on?y+.25:y+.5)-top.position.y)*Math.min(1,dt*15); top.material.emissiveIntensity=on?1:.2; }); }); }
+function network(x,y,z){ const a=place("arcade-cabinet",x-1.4,y,z,9,.4), b=place("arcade-cabinet",x+1.6,y,z+.6,9,-.4); ob(x-1.4,y,z,1.1); ob(x+1.6,y,z+.6,1.1);
+  const beam=add(new THREE.CylinderGeometry(.06,.06,3,6),0x7cf29a,x+.1,y+3,z+.3,scene,GLOW(0x7cf29a,1)); beam.rotation.z=Math.PI/2; beam.rotation.y=-.2; beam.castShadow=false;
+  const ping=add(new THREE.SphereGeometry(.18,8,6),0xffffff,x,y+3,z,scene,GLOW(0xffffff,1)); campAnim.push(t=>{ const f=(t*.8)%1; ping.position.set(x-1.4+3*f,y+3,z+.6*f); }); }
+function scoreboard(x,y,z){ screenProp(x,y,z,textTex(400,520,"#0b0d2a",[["TOP 10",'800 64px "Bricolage Grotesque"',"#ffd23f",80],["1  SAN   6660",'700 38px monospace',"#fff",170],["2  TIM   2140",'700 38px monospace',"#fff",230],["3  LEX    730",'700 38px monospace',"#fff",290],["(testgegevens)",'700 26px "Atkinson Hyperlegible"',"#9aa",470]]),1.8,2.34); }
+function cards(x,y,z){ [["H",0xffffff,-0.8,-.2],["?",0xffffff,.8,.2]].forEach(([s,c,dx,r])=>{ const t=textTex(256,360,"#fffdf7",[[s==="H"?"8 ♥":"?",'800 110px "Bricolage Grotesque"',s==="H"?"#d22":"#1d1b24",220]]);
+  const m=new THREE.Mesh(B(1.3,1.8,.06),[mat(0xffffff),mat(0xffffff),mat(0xffffff),mat(0xffffff),new THREE.MeshStandardMaterial({map:t}),mat(0x2a2f86)]); m.position.set(x+dx,y+1.2,z); m.rotation.y=r; m.castShadow=true; scene.add(m); prop(m,.7,1.2,.9); }); }
+function trophy(x,y,z){ add(new THREE.CylinderGeometry(.8,1,.6,12),0x1d1b24,x,y+.3,z); add(new THREE.CylinderGeometry(.2,.2,1,8),0xffd23f,x,y+1.1,z,scene,{metalness:.6,roughness:.3}); const c=add(new THREE.CylinderGeometry(1.1,.35,1.4,14),0xffd23f,x,y+2.3,z,scene,{metalness:.6,roughness:.3,...GLOW(0xffa000,.2)});
+  campAnim.push(t=>{ c.rotation.y=t; }); ob(x,y,z,1); }
+
+
 // start
 groundText(-2,0,-6);
 const help=signBoard(-9,0,-1,5,2.6,(g,w,h)=>{ g.fillStyle="#fffaf0"; g.fillRect(0,0,w,h); g.fillStyle="#ff5a36"; g.fillRect(0,0,w,46); g.fillStyle="#fff"; g.font='800 34px "Bricolage Grotesque"'; g.textAlign="center"; g.fillText("HOE WERKT HET?",w/2,35);
@@ -613,7 +760,7 @@ zone("punten",0,3,-73); label("Puntenkaart",0,9.8,-80);
 prop(place("flag",0,3,-99,4),.5,0,1.2); prop(place("flag",38,8,29,4),.5,0,1.2); prop(place("flag",4,0,51,3.4),.5,0,1.2);
 signBoard(6,3,-68,3.4,1.4,(g,w,h)=>{ g.fillStyle="#ffd23f"; g.fillRect(0,0,w,h); g.fillStyle="#1d1b24"; g.textAlign="center"; g.font='800 52px "Bricolage Grotesque"'; g.fillText("SPRING! ↑",w/2,90); });
 // vlaggen bij elke plek
-zones.forEach(zn=>{ if(!PROJ.some(p=>p.id===zn.id)) prop(place("flag",zn.x+3.4,zn.y,zn.z-2.4,3,rnd()*6),.5,0,1.2); });
+zones.forEach(zn=>{ if(!PROJ.some(p=>p.id===zn.id)&&!zn.id.startsWith("tl")) prop(place("flag",zn.x+3.4,zn.y,zn.z-2.4,3,rnd()*6),.5,0,1.2); });
 
 // huisjes en bomen als decoratie
 place("building-small-c",-45,2,-7.5,4,0); ob(-45,2,-7.5,2.4);
@@ -644,7 +791,7 @@ function crate(x,y,z){ const m=add(B(1.2,1.2,1.2),0xd9a35a,x,y+.6,z); m.rotation
 [[-14,-38],[-12.7,-38.6],[14,-38]].forEach(([x,z])=>crate(x,0,z));
 
 // munten
-const COINS=[[0,1.2,-1],[-5,1.2,10],[-21,2.4,0],[21,2.4,0],[-33,3.2,-6],[33,3.2,-6],[0,3.6,-20],[0,3.6,-27],
+const COINS=[...CAMP_COINS,[0,1.2,-1],[-5,1.2,10],[-21,2.4,0],[21,2.4,0],[-33,3.2,-6],[33,3.2,-6],[0,3.6,-20],[0,3.6,-27],
   [-17,1.2,-40],[17,1.2,-40],[-40,5.2,-37],[40,5.2,-37],[6,4.2,-70],[0,6.5,-86],[-4,4.2,-95],[4,4.2,-95],[0,4.2,-99],
   [24.7,12.3,8.5],[10.8,4.2,-43.9],[-7.1,8.7,-50.4],[-3.8,13.2,-31.7],[10.8,17.7,-43.9],[-7.1,22.2,-50.4],[-1.8,25.2,-42],[1.8,25.2,-42],[36,9.2,24],[40,9.2,28],[0,1.2,30],[-4,1.2,48],[4,1.2,48]];
 const coins=COINS.map(([x,y,z])=>{ const c=place("coin",x,y,z,3); c.userData.y=y; return c; });
@@ -741,10 +888,25 @@ const PLACES=[ // id, naam, woorden waar je op herkent waar iemand heen wil
   ["cv","het CV",/\bcv\b|school|opleiding|nova|werk|baan|albert|ah\b|ervaring/],
   ["punten","de puntenkaart",/punt|studiepunt|voortgang|afgetekend/],
   ["contact","Contact",/contact|mail|bericht|bereik/],
+  ["tl0","de verhaalmodus",/verhaal|tijdlijn|campagne|campaign|story|dino|geschiedenis/],
+  ["tl18","het eiland over deze website",/website|site|portfolio/],
+  ["top","de top van de toren",/\btop\b|beloning|helemaal boven/],
 ];
 const placeFor=q=>PLACES.find(([,,re])=>re.test(q));
+// alle plekken waar je heen kunt, met coordinaten (ook voor de AI)
+function spotList(){
+  const L=zones.map(o=>({id:o.id,name:INFO[o.id]?.label||o.id,tag:INFO[o.id]?.tag||"",x:o.x,y:o.y,z:o.z}));
+  L.push({id:"projecten",name:"voet van de projectentoren",tag:"Projecten",x:0,y:0,z:-35},
+    {id:"top",name:"top van de projectentoren (de beloning)",tag:"Geheim",x:TOWER.x,y:TOP,z:TOWER.z+1.5},
+    {id:"lucht",name:"eiland in de lucht (normaal via de gele springplank)",tag:"Geheim",x:38,y:8,z:26},
+    {id:"bonus",name:"bonuseiland achter de puntenkaart (normaal via een sprong)",tag:"Geheim",x:0,y:3,z:-95},
+    {id:"zuid",name:"zuideiland (normaal via het bewegende platform)",tag:"Geheim",x:0,y:0,z:48});
+  return L; }
+function spotAt(x,y,z){ let best=null,bd=1e9; for(const o of spotList()){ const d=Math.hypot(o.x-x,(o.y-y)*2,o.z-z); if(d<bd){ bd=d; best=o; } } return best; }
 function teleport(id){
-  let x,y,z; if(id==="projecten"){ x=0; y=0; z=-35; } else { const zn=zones.find(o=>o.id===id); if(!zn) return; x=zn.x; y=zn.y; z=zn.z; }
+  let x,y,z;
+  if(typeof id==="object"){ ({x,y,z}=id); }
+  else { const sp=spotList().find(o=>o.id===id); if(!sp) return; ({x,y,z}=sp); }
   if(menuOpen) closeMenu();
   $("#fade").classList.add("on"); respawning=.6;
   setTimeout(()=>{ bike.position.set(x,y+.05,z); heading=0; speed=vx=vz=vy=0; grounded=true; safe={x,y,z,h:0};
@@ -768,7 +930,7 @@ Zo ben je:
 Zo denk je na:
 - Geef een duidelijk, concreet antwoord. Combineer gerust informatie uit verschillende delen hieronder.
 - Je kunt bezoekers teleporteren naar een plek in de wereld. Onder je antwoord verschijnt dan vanzelf een knop "breng me erheen". Zeg dus gerust: "Ik kan je erheen brengen."
-- Plekken: het startpunt (uitleg en besturing), Over mij (west), de arcade (oost, speelbaar), de projectentoren (noord, je springt steeds hoger en elk project staat op een eigen verdieping), het CV (noordwest), contact (noordoost) en de puntenkaart (helemaal noord).
+- Plekken: de verhaalmodus (ver in het westen achter Over mij: een tijdlijn die je omhoog rijdt, van de dinotijd via Sanders leven en projecten tot vandaag), het startpunt (uitleg en besturing), Over mij (west), de arcade (oost, speelbaar), de projectentoren (noord, je springt steeds hoger en elk project staat op een eigen verdieping), het CV (noordwest), contact (noordoost) en de puntenkaart (helemaal noord).
 - Besturing: WASD of pijltjes om te fietsen, spatie om te springen, E om het menu bij een vlag te openen, R om terug te gaan, T om met jou te praten. Er liggen ook munten en geheime eilanden. Wie van een eiland valt, begint weer bij de start.
 - Algemene vragen (over programmeren, school, techniek) beantwoord je gewoon goed en correct, in eenvoudige woorden.
 
@@ -779,6 +941,17 @@ Regels:
 - Praat over Sander in de derde persoon ("hij").
 - Over Sander zelf weet je ALLEEN wat hieronder staat. Staat iets er niet in, zeg dan vriendelijk dat je dat niet weet en dat de bezoeker hem kan mailen op Sandervreij@gmail.com. Verzin nooit iets over hem.
 - De contactgegevens en geboortedatum hieronder mag je delen als iemand ernaar vraagt. Waar Sander woont weet je NIET: vraagt iemand naar zijn adres of woonplaats, zeg dan vriendelijk dat je dat niet deelt.
+
+TELEPORTEREN (belangrijk):
+- Je kunt de bezoeker naar elke plek hieronder brengen. Zet daarvoor aan het EIND van je antwoord precies een code: [[tp:ID]] (bijvoorbeeld [[tp:arcade]]).
+- Doe dat altijd als de bezoeker ergens heen wil (ook als hij het anders zegt, bijvoorbeeld "laat me de arcade zien", "waar is het cv", "breng me naar de originele website"), en ook als je zelf een plek aanraadt.
+- Kies het ID dat er het best bij past. Bestaat iets niet meer precies (bijvoorbeeld de oude gewone website), kies dan de plek die er het meest over gaat (voor de website: tl18) en zeg dat kort.
+- Je mag ook coordinaten gebruiken: [[tp:x,y,z]]. Gebruik alleen coordinaten van de lijst of vlakbij.
+- Schrijf de code nooit uit in gewone woorden en zeg niet "breng me erheen": er verschijnt vanzelf een knop.
+- De bezoeker is nu bij x=${bike.position.x.toFixed(0)}, y=${bike.position.y.toFixed(0)}, z=${bike.position.z.toFixed(0)} (dichtstbij: ${spotAt(bike.position.x,bike.position.y,bike.position.z)?.name}). Noord is -z, oost is +x.
+
+PLEKKEN (ID | naam | soort | x, y, z):
+${spotList().map(o=>`${o.id} | ${o.name} | ${o.tag} | ${o.x.toFixed(0)}, ${o.y.toFixed(0)}, ${o.z.toFixed(0)}`).join("\n")}
 
 INFORMATIE OVER SANDER EN DEZE SITE:
 ${FACTS()}`;
@@ -832,8 +1005,17 @@ async function ask(q){
   // "breng me naar ...", "tp arcade", "ga naar contact": meteen teleporteren
   if(place && /breng|ga naar|tp\b|teleport|naar de|naar het|take me|go to/.test(s)){ say(`Komt eraan! We gaan naar ${place[1]}.`); return teleport(place[0]); }
   const tp=place?[{tp:place[0],l:place[1]}]:[];
+  const wants=/breng|ga naar|tp\b|teleport|naar de|naar het|take me|go to|laat .* zien|show me|waar is|where is/.test(s);
   const m=say("..."); chatBusy=true; chatIn.disabled=true;
-  try{ say([await askAI(q),...tp],false,m); }
+  try{ let a=await askAI(q); const codes=[...a.matchAll(/\[\[\s*tp\s*:\s*([^\]]+?)\s*\]\]/gi)].map(x=>x[1]);
+    a=a.replace(/\[\[\s*tp\s*:[^\]]*\]\]/gi,"").replace(/\s*breng me erheen\.?\s*$/i,"").trim();
+    let target=null;
+    for(const c of codes){ const sp=spotList().find(o=>o.id.toLowerCase()===c.toLowerCase()); if(sp){ target={tp:sp.id,l:sp.name}; break; }
+      const n=c.split(/[ ,;]+/).map(Number); if(n.length>=2&&n.every(isFinite)){ const [x,yy,z]=n.length===2?[n[0],999,n[1]]:n; let [g]=groundAt(x,z,yy+1); if(!isFinite(g)) [g]=groundAt(x,z,999);
+        if(isFinite(g)){ const near=spotAt(x,g,z); target={tp:{x,y:g,z},l:near&&Math.hypot(near.x-x,near.z-z)<6?near.name:"die plek"}; break; } } }
+    if(!target&&tp.length) target=tp[0];
+    say([a,...(target?[target]:[])],false,m);
+    if(target&&wants) setTimeout(()=>teleport(target.tp),700); }
   catch(e){ const hit=RULES.find(([re])=>re.test(s)); const a=hit?(typeof hit[1]==="function"?hit[1]():hit[1]):"Ik kan nu even niet goed nadenken. Probeer het straks nog eens, of mail Sander: Sandervreij@gmail.com.";
     say([a,...tp],false,m); }
   finally{ chatBusy=false; chatIn.disabled=false; if(innerWidth>640) chatIn.focus(); }
@@ -866,10 +1048,11 @@ let heading=0, speed=0, vx=0, vz=0, vy=0, grounded=true, coyote=0, onPlat=S, ste
 let safe={...START};
 bike.position.set(START.x,START.y,START.z);
 function respawn(toStart){ if(respawning) return; respawning=.5; $("#fade").classList.add("on");
-  if(toStart){ safe={...START}; setTimeout(()=>toast("Gevallen! Terug naar de start."),300); }
+  if(toStart){ const camp=bike.position.x<-62; safe=camp?{...CAMP_START}:{...START}; setTimeout(()=>toast(camp?"Gevallen! Terug naar de dinotijd.":"Gevallen! Terug naar de start."),300); }
   setTimeout(()=>{ bike.position.set(safe.x,safe.y+.1,safe.z); heading=safe.h; speed=vx=vz=vy=0; grounded=true; $("#fade").classList.remove("on"); },250); }
 
 const clock=new THREE.Clock(), camT=new THREE.Vector3(); let camY=0;
+const yearHud=$("#yearHud"); let curLevel=null, campHello=false;
 /* rondkijken: rechtermuisknop ingedrukt houden (of vegen op een telefoon), scrollen = zoomen */
 const CAM0={yaw:0,pitch:Math.atan2(15,15.5),dist:Math.hypot(15,15.5)};
 let camYaw=CAM0.yaw, camPitch=CAM0.pitch, camDist=CAM0.dist, looking=null;
@@ -928,7 +1111,7 @@ function step(){
   else { p.y=ny; grounded=false; onPlat=null; }
   if(grounded && onPlat && onPlat.safe && !respawning){ const m=2.5; if(p.x>onPlat.x0+m&&p.x<onPlat.x1-m&&p.z>onPlat.z0+m&&p.z<onPlat.z1-m) safe={x:p.x,y:p.y,z:p.z,h:heading}; }
   if(p.y<-22) respawn(true);   // gevallen: terug naar de start
-  if(!topReached&&grounded&&p.y>TOP-.2){ topReached=true; toast("Helemaal boven! Goed geklommen."); for(let i=0;i<16;i++) puff(p.x+(Math.random()-.5)*5,p.y,p.z+(Math.random()-.5)*5,1.3); }
+  if(!topReached&&grounded&&p.y>TOP-.2&&Math.hypot(p.x-TOWER.x,p.z-TOWER.z)<5){ topReached=true; toast("Helemaal boven! Goed geklommen."); for(let i=0;i<16;i++) puff(p.x+(Math.random()-.5)*5,p.y,p.z+(Math.random()-.5)*5,1.3); }
 
   // springplanken
   for(const pd of pads){ pd.cool-=dt; pd.arr.position.y=1.6+Math.sin(t*4)*.25; pd.arr.rotation.y+=dt*2; pd.top.scale.y=1+Math.max(0,pd.cool)*2;
@@ -989,6 +1172,13 @@ function step(){
     if(Math.hypot(c.position.x-p.x,c.position.y-(p.y+1.2),c.position.z-p.z)<2.2){ c.visible=false; got++; coinText(); coinHud.classList.remove("pop"); void coinHud.offsetWidth; coinHud.classList.add("pop"); if(got===coins.length) toast("Alle munten! Jij bent goed."); } });
   clouds.forEach((c,i)=>{ c.position.x+=dt*(.5+i%3*.3); if(c.position.x>130) c.position.x=-130; });
   if(Math.floor(t*10)!==scr.last){ scr.last=Math.floor(t*10); if(Math.hypot(p.x-41,p.z+4)<45) drawScreen(t); }
+  campAnim.forEach(f=>f(t,dt,p));
+  // verhaalmodus: laat het jaar zien van het eiland waar je bent
+  { let lv=null; for(const c of campLevels) if(Math.abs(p.x-c.cx)<8.5&&Math.abs(p.z-c.cz)<8.5&&Math.abs(p.y-c.y)<2.2){ lv=c; break; }
+    const inCamp=p.x<-62&&p.y>-5;
+    if(lv&&lv!==curLevel){ curLevel=lv; $("#yearTxt").textContent=lv.L.y; $("#yearSub").textContent=lv.L.t; yearHud.classList.remove("pop"); void yearHud.offsetWidth; yearHud.classList.add("pop");
+      if(lv.i===0&&!campHello){ campHello=true; toast("Verhaalmodus: rij omhoog door de tijd!"); } }
+    yearHud.classList.toggle("on",inCamp&&!!curLevel&&!menuOpen); }
   robotHead.rotation.y=Math.sin(t*.8)*.35; robotHead.position.y=3.8+Math.sin(t*2)*.08;
 
   // camera: van achter en boven, zoals een wereldkaart
